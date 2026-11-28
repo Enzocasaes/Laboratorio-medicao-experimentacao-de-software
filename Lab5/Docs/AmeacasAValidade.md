@@ -79,7 +79,7 @@ As evidências apontam para números gerados, nunca para memória:
 
 | # | Ameaça | Evidência | Grau | Situação |
 | --- | --- | --- | --- | --- |
-| **VE1** | **Uma rede, por conveniência, em Wi-Fi, numa tarde de 24/11/2026** | `conformidade`, C1 e C2 | **Alta** | Não há réplica entre redes. A direção do efeito pode não se repetir em outro provedor, e não há como saber. **Continua na coleta definitiva:** pela D14 (Protocolo, 8.1), só um participante coleta, e só a rede-c; os 7 dias resolvem a tarde única, mas não a réplica |
+| **VE1** | **Uma rede, por conveniência, em Wi-Fi, numa tarde de 24/11/2026** | `conformidade`, C1 e C2 | **Alta** | Não há réplica entre redes. A direção do efeito pode não se repetir em outro provedor, e não há como saber. **Fica sem solução na S02:** pela D14 (Protocolo, 8.1), não há coleta definitiva, e estes são os dados finais |
 | **VE2** | **15 domínios do piloto, sem estratificação.** A amostra de C3 prevista tinha 180 nomes em três estratos | `conformidade`, C4 | **Alta** | Sem estratos, a sensibilidade S5 nem se aplica. A amostra não representa "os domínios que um usuário acessa" |
 | **VE3** | **Só IPv4, só registros do tipo A, uma máquina.** | `ProtocoloExperimental`, 4 | **Média** | Limite de escopo declarado desde o desenho |
 | **VE4** | **DoH medido por URL com IP** (`https://1.1.1.1/dns-query`), enquanto navegadores usam nomes que apontam para outros endereços | `PlanejamentoEPesquisa`, 9.8 e 10.7 (externa) | **Média** | Escolha deliberada, para manter o mesmo endereço anycast do Do53. O DoH medido não é exatamente o DoH que o usuário final usa |
@@ -110,12 +110,11 @@ Em ordem de impacto sobre as ameaças, e não de esforço:
    É a única pendência que muda o que o experimento é capaz de responder.
 2. **Sete dias, três redes** atacam VE1, VC1 e VC2 de uma vez: trazem a janela
    de 6 h de volta como unidade, dão réplica entre redes e tiram o E-2 da
-   condição de exploratório. **Em parte (D14):** os 7 dias estão em coleta
-   na rede-c desde 28/11/2026; as redes a e b não serão coletadas, então a
-   réplica entre redes (VE1) fica sem solução.
+   condição de exploratório. **Não será feito na S02 (D14):** sem tempo para
+   os 7 dias, VE1, VC1 e VC2 ficam como estão.
 3. **Rodadas a cada 30 minutos**, como o desenho pedia, reduzem o
-   autoaquecimento (VI1) — hoje a maior ameaça interna. **Em coleta** desde
-   28/11/2026.
+   autoaquecimento (VI1) — hoje a maior ameaça interna. **Não será feito na
+   S02 (D14).**
 4. **180 domínios estratificados** elevam o n do teste primário de 15 para 180
    (VC1 e VE2).
 5. **Cadência de um bloco por segundo e sorteio da ordem dentro do bloco**
@@ -131,7 +130,8 @@ Os itens 5 e 6 já estão no coletor. O item 7 é de instrumentação e continua
 aberto. O item 4 (lista de 180 domínios, L1) está gerado em
 [`../Sprint02/dominios/`](../Sprint02/dominios/README.md). Os itens 1 a 3
 dependem de decisão do grupo e de calendário: o 1 não foi tomado (modo B), e
-o 2 e o 3 estão em coleta na rede-c (D14).
+o 2 e o 3 não serão feitos na S02 (D14). O coletor já implementa 4 a 6
+para uma coleta futura.
 
 ---
 

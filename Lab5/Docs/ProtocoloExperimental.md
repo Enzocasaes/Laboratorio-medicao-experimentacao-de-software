@@ -117,12 +117,11 @@ com este recorte:
 
 O relatório da S02 deve citar esta tabela ao apresentar a RQ.
 
-**Alcance da coleta definitiva (D14).** Com um só participante, a coleta
-definitiva cobre **uma** rede (rede-c, Wi-Fi), por 7 dias (336 rodadas),
-com a lista L1 (180 nomes) e a cadência R8. Ela resolve a duração, a lista,
-a faixa horária e as janelas de 6 h da H-c, mas **não** as réplicas entre
-redes: a RQ continua respondida para uma rede, e a generalização para
-"redes brasileiras" fica fora do alcance (C1, AmeacasAValidade).
+**Alcance final da S02 (D14).** Não haverá coleta definitiva na S02: os
+dados válidos são os já coletados (D13), e esta tabela é o **alcance
+final** dos resultados. A RQ e o Goal continuam descrevendo o desenho, que
+a S02 não cumpre por inteiro; o coletor, a lista L1 e a cadência R8 ficam
+prontos para uma coleta futura.
 
 ---
 
@@ -546,9 +545,9 @@ pode ser feita com a zona do grupo, que tem TTL conhecido.
 | D7 | Ambiente: `requirements.txt` fixado, `ambiente.py` aborta se algo não bater | PlanoDeInstrumentacao, seção 5. **Revalidada em Windows** |
 | D8 | Estratégia estatística: Friedman, Wilcoxon bilateral com Holm, bootstrap por conglomerado com 10.000 réplicas, α = 0,05, primárias H-a e H-c | PlanoDeAnalise, seção 1. Complementada por R1 e R2 |
 | R1, R3–R7 | Ajustes desta revisão | Seções 3 a 5 |
-| **D13** | **Dados do experimento = coleta da rede-c de 24/11/2026** (lote `provisoria`, 60 rodadas, 1.500 consultas). Não há tempo para a coleta de 7 dias nas três redes; a seção 9 não será cumprida. O alcance fica limitado: inferência só no E-1 (C3, 15 nomes), E-2 descritivo, sem C1/C2, uma rede, um horário | Participante C, 24/11/2026. Alcance e ameaças no [README do lote](../Sprint02/dados/provisoria/README.md); resultado em [`analise_rede-c.md`](../Sprint02/resultados/analise_rede-c.md). **[Pendente] ratificação do grupo:** a D13 altera D2 e D5, que são decisões do grupo, e foi tomada por um participante. Vale como contingência só até a coleta definitiva existir, ou até o grupo (e o professor) a aceitar por escrito na seção 10. **Superada pela D14** quando o lote `definitiva` estiver completo; até lá, continua sendo a base dos resultados |
+| **D13** | **Dados do experimento = coleta da rede-c de 24/11/2026** (lote `provisoria`, 60 rodadas, 1.500 consultas). Não há tempo para a coleta de 7 dias nas três redes; a seção 9 não será cumprida. O alcance fica limitado: inferência só no E-1 (C3, 15 nomes), E-2 descritivo, sem C1/C2, uma rede, um horário | Participante C, 24/11/2026. Alcance e ameaças no [README do lote](../Sprint02/dados/provisoria/README.md); resultado em [`analise_rede-c.md`](../Sprint02/resultados/analise_rede-c.md). **[Pendente] ratificação do grupo:** a D13 altera D2 e D5, que são decisões do grupo, e foi tomada por um participante. Vale como contingência só até a coleta definitiva existir, ou até o grupo (e o professor) a aceitar por escrito na seção 10. **Ratificada pela D14:** é a base final dos resultados da S02 |
 | **R8** | Cadência de 1 consulta/s por serviço público e sorteio da ordem por bloco | Seção 6.5; implementada e verificada em 28/11/2026 |
-| **D14** | **Um participante, uma rede.** Os participantes A e B não vão participar da S02. O participante C (Enzo Casaes) executa os papéis A, B e C (10.1) e faz a coleta definitiva só na `rede-c`: 7 dias, 336 rodadas de 30 min, início em **28/11/2026 às 17:12 (UTC−3)**, lista L1, modo B, cadência R8. Resolve D2 (1 rede), D5 (data de início) e R6-b (8.2) | Participante C, 28/11/2026. **[Pendente] ciência do professor**: a D14 reduz o desenho de três redes para uma; a limitação vai para as ameaças (C1) e para a 2.4 |
+| **D14** | **Um participante; os dados válidos são os já coletados.** Os participantes A e B não participam da S02, e o participante C (Enzo Casaes) executa os papéis A, B e C (10.1). Não há tempo para os 7 dias: a coleta definitiva chegou a ser iniciada em 28/11/2026 às 17:12 e foi interrompida depois de 1 rodada, descartada (não versionada). Os dados da S02 são os do lote `provisoria` (D13), com o alcance da 2.4. Resolve D2 (1 rede), D5 (sem coleta definitiva) e R6-b (8.2) | Participante C, 28/11/2026. **[Pendente] ciência do professor**: a D14 reduz o desenho a uma rede e 10 minutos; a limitação está nas ameaças (VE1) e na 2.4 |
 
 ### 8.2 Decisões pendentes
 
@@ -561,14 +560,14 @@ pare a coleta nem seja resolvida de modos diferentes em cada rede.
 | **D2** | Número de redes | 3, uma por participante, ao menos uma no cabo | Grupo | Coletam as redes disponíveis; com menos de 3, o relatório trata o estudo como de menos réplicas. **Resolvida pela D14: 1 rede** | Não (resolvida) |
 | **D3** | Nomes por rodada | 80 (60 C3 + 10 C1 + 10 C2) | B, com C | 80; o rodízio que a proposta pressupõe já está implementado (V1) | Não |
 | **D4** | Intervalo | 30 min. C mediu que o tempo da rodada não limita | B e C | 30 min | Não |
-| **D5** | Duração e simultaneidade | 7 dias corridos, começando num dia útil, **nas três redes ao mesmo tempo** | Grupo | **Resolvida pela D14:** início em 28/11/2026, 17:12 (UTC−3), na rede-c. Não é dia útil (sábado); a semana inteira fica coberta pelos 7 dias corridos | Não (resolvida) |
+| **D5** | Duração e simultaneidade | 7 dias corridos, começando num dia útil, **nas três redes ao mesmo tempo** | Grupo | **Resolvida pela D14:** não haverá coleta definitiva na S02, por falta de tempo | Não (resolvida) |
 | **D9** | Responsáveis pelas etapas 5–9 | Registro, Parte 7 | Grupo | A proposta da Parte 7 vale | Não |
 | **D10** | Sete categorias conforme a Aula 8 | — | B | Classificação provisória (Planejamento, 8) | Não |
 | **D11** | Verificações de fonte | — | A | Ressalvas no texto | Não |
 | **D12** | Artefato por participante em cada sprint | — | Grupo | Seguir a regra do Lab02 por precaução | Não |
 | **L1** | Lista de domínios de C3 (Tranco congelada, 3 estratos, sorteio com semente, primeira linha reservada ao E-2), no formato `dominio estrato` por linha, com 60 por estrato | Planejamento, 9.7; R7; V1 | B | **Gerada em 28/11/2026** pela regra pré-registrada: Tranco `947L2`, semente 20261128, qualificação nos dois públicos ([README](../Sprint02/dominios/README.md)). B confirma no aceite ou registra objeção | Não (resolvida) |
 | **R2** | Margem de 5 ms para a H-c2 | 3.2 | B | **Fixada em 5 ms** pela própria regra de contingência (28/11/2026), antes do início da coleta definitiva. Objeção de B, se houver, vai para o aceite **antes** do início | Não (resolvida) |
-| **R6-b** | O que fazer quando o DHCP entrega um resolvedor **público** (caso da rede-c: 8.8.8.8 e 1.1.1.1) | **[Proposta]** O `padrao` passa a ser o **roteador** que atende na porta 53 (o gateway da interface usada); a rede é classificada (b); a ficha e o README do lote registram o endereço do gateway e por que foi escolhido. É o que a rede-c fez, mas sem registrar o endereço (ver o README do lote) | Grupo | Sem decisão, vale a R6 literal: o `padrao` é o endereço entregue (8.8.8.8), e a comparação padrão × público perde o sentido nessa rede. **Resolvida pela D14: vale a proposta.** Na rede-c, o gateway da interface Wi-Fi é `192.168.1.1` (rota padrão, 28/11/2026), e é ele o `padrao` | Não (resolvida) |
+| **R6-b** | O que fazer quando o DHCP entrega um resolvedor **público** (caso da rede-c: 8.8.8.8 e 1.1.1.1) | **[Proposta]** O `padrao` passa a ser o **roteador** que atende na porta 53 (o gateway da interface usada); a rede é classificada (b); a ficha e o README do lote registram o endereço do gateway e por que foi escolhido. É o que a rede-c fez, mas sem registrar o endereço (ver o README do lote) | Grupo | Sem decisão, vale a R6 literal: o `padrao` é o endereço entregue (8.8.8.8), e a comparação padrão × público perde o sentido nessa rede. **Resolvida pela D14: vale a proposta.** Na rede-c, o gateway da interface Wi-Fi é `192.168.1.1` (rota padrão, verificada em 28/11/2026), o `padrao` usado na D13 | Não (resolvida) |
 | **P1** | Identificador de instância do Google (`o-o.myaddr.l.google.com` em `pop_id`) | DefinicaoDasMetricas, 2.4 | C | Sem ele; assimetria declarada como ameaça | Não |
 
 ---
@@ -585,7 +584,7 @@ marcados:
 - [x] **R8** — cadência de 1/s por serviço e sorteio por bloco (28/11/2026)
 - [x] **V2, V4, V5** — padrão de 10 nomes, janelas em UTC−3, registro completo do DoH (28/11/2026)
 - [x] **R2** — margem da H-c2 fixada em 5 ms (28/11/2026, contingência)
-- [x] **D5** — data de início: 28/11/2026, 17:12 (D14)
+- [x] **D5** — sem coleta definitiva na S02 (D14)
 - [x] **R6-b** — o `padrao` da rede-c é o roteador `192.168.1.1` (D14)
 - [x] Passos 1 a 3 na rede-c: ambiente aprovado, ficha (b) sem
       interceptação, rodada de teste com 190 consultas e 0 falhas (28/11/2026).
@@ -599,8 +598,10 @@ D1 bloqueia apenas o modo A.
 código, lista e regra está pronto. Bloqueiam D5, os passos 1 a 3 em cada rede
 e o aceite; R6-b bloqueia só as redes cujo DHCP entrega um resolvedor público.
 
-**Situação em 28/11/2026, 17:12: coleta definitiva iniciada** na rede-c
-(D14), com término previsto para 05/12/2026 por volta das 17:00.
+**Situação final em 28/11/2026 (D14): a coleta definitiva não será feita na
+S02.** Foi iniciada às 17:12 e interrompida depois de 1 rodada, por falta de
+tempo; a rodada foi descartada. Os resultados da S02 são os da D13, com o
+alcance da 2.4. A lista acima vale para uma coleta futura.
 
 **D13 (8.1):** enquanto a coleta definitiva não existir, a coleta curta da
 rede-c é a base dos resultados, com o alcance da seção 2.4. A auditoria de
@@ -626,7 +627,7 @@ rótulo da S01 no cabeçalho. Para a S02 vale esta tabela. A coleta definitiva
 `rede-c`), e B coordena e consolida.
 
 **Pela D14, os três papéis são executados pelo participante C** (Enzo
-Casaes), e só a `rede-c` é coletada. Os participantes A e B não
+Casaes), e os dados são os da `rede-c` já coletados (D13). Os participantes A e B não
 entregaram nem vão entregar a parte deles na S02.
 
 ### 10.2 Aceite
@@ -641,7 +642,7 @@ coluna "Objeções", e o item volta a ser pendente.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | A | `rede-a` | — | — | — | — | Não participa da S02 (D14) | — |
 | B | `rede-b` | — | — | — | — | Não participa da S02 (D14) | — |
-| C (Enzo Casaes) | `rede-c` | Windows 11 (AMD64), Wi-Fi | Sim: 3.14.0 · OpenSSL 3.0.18 · dnspython 2.9.2 | (b), padrão `192.168.1.1` encaminha à Cloudflare; sem interceptação | 190 consultas, 0 falhas, TLS 1.3, HTTP/2 | Nenhuma. Aceita a D13 só até a coleta definitiva (D14) | 28/11/2026 |
+| C (Enzo Casaes) | `rede-c` | Windows 11 (AMD64), Wi-Fi | Sim: 3.14.0 · OpenSSL 3.0.18 · dnspython 2.9.2 | (b), padrão `192.168.1.1` encaminha à Cloudflare; sem interceptação | 190 consultas, 0 falhas, TLS 1.3, HTTP/2 | Nenhuma. Aceita a D13 como base final da entrega (D14) | 28/11/2026 |
 
 ---
 
@@ -671,9 +672,11 @@ assinar.
 
 ### 12.1 Decisões do grupo (antes de começar)
 
-**Feito em 28/11/2026 pela D14** (um só participante): itens 1, 3 e 4
-resolvidos; o item 2 fica com a D13 valendo só até a coleta definitiva.
-Falta apenas a ciência do professor sobre a redução a uma rede.
+**Resolvido em 28/11/2026 pela D14** (um só participante): a D13 é a base
+final (item 2), não há coleta definitiva na S02 (item 1), a R6-b vale
+(item 3) e o endereço da rede-c está explicado no README do lote (item 4).
+As seções 12.2 e 12.3 ficam como roteiro para uma coleta futura. Falta só a
+ciência do professor.
 
 1. **D5 — data de início comum.** Um dia útil; as três coletas começam no
    mesmo dia e seguem 7 dias (336 rodadas).

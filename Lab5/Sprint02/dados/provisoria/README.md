@@ -7,6 +7,9 @@
 > na base, para o manifesto e os hashes do bruto não mudarem. Os desvios da
 > tabela abaixo **continuam valendo** e limitam o que o relatório pode
 > concluir (seção "Alcance", no fim).
+>
+> **Ratificada pela D14 (28/11/2026):** com um só participante e sem tempo
+> para os 7 dias, este lote é a base **final** da S02.
 
 É uma coleta **curta**, feita em 24/11/2026
 antes de o protocolo estar pronto (ProtocoloExperimental.md, seção 9), porque
@@ -48,7 +51,7 @@ O `192.168.2.1` é um DNS que ficou gravado no adaptador **Ethernet, sem
 cabo**, e não pertence a esta rede; o dnspython lista os servidores de todos
 os adaptadores, inclusive os desconectados. A coleta usa o Wi-Fi, cujo
 gateway é o `192.168.1.1`, o roteador que atende na porta 53 (R6-b,
-Protocolo 8.2). Não há dupla NAT. A coleta definitiva usa o mesmo endereço.
+Protocolo 8.2). Não há dupla NAT.
 
 ## A ficha da rede: o que o log registra
 
