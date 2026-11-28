@@ -23,7 +23,7 @@
 | Grupo (trio) | **[Pendente]** Participante A · Participante B · Enzo Casaes Figueiró (Participante C) |
 | Repositório | https://github.com/Enzocasaes/Laboratorio-medicao-experimentacao-de-software (pasta `Lab5/`) |
 | GitHub Projects | **[Pendente]** link do board |
-| Data de entrega | **[Pendente]** |
+| Data de entrega | 03/12/2026 |
 
 ---
 
@@ -451,9 +451,8 @@ testes estão no repositório. A CI regenera cada resultado a cada push
 - **[R46]** THE CHROMIUM PROJECTS. *DNS over HTTPS (aka DoH)*. Disponível em: https://www.chromium.org/developers/dns-over-https. Acesso em: 28/11/2026.
 - **[R48]** NIELSEN, Jakob. *Usability Engineering*. San Francisco: Morgan Kaufmann, 1993.
 - **[R50]** ZUSE, Horst. *A framework of software measurement*. Berlin: Walter de Gruyter, 2013.
-- **[R51]** Vídeo indicado no template da disciplina. Disponível em: https://www.youtube.com/shorts/YwnaeO95AN8. **[Pendente]** título e autor.
 
 As referências do levantamento completo (R1–R43) estão em
 [`PlanejamentoEPesquisa.md`](PlanejamentoEPesquisa.md), seção 12, e as do
 impacto (R44–R49), em [`Impacto.md`](Impacto.md). Datas de acesso: 18/11/2026
-(R1–R43) e 28/11/2026 (R44–R51).
+(R1–R43) e 28/11/2026 (R44–R50).
