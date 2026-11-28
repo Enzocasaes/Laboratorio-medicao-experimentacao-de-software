@@ -276,6 +276,28 @@ enunciado do Lab02 não trata de classificação de pesquisa.
 **Situação: pendência mantida**, transferida para o Participante B (D10), a
 quem cabe a classificação pela divisão de papéis.
 
+**Revisão de 28/11/2026 (Sprint 02).** A seção 8 do planejamento foi revisada
+contra o experimento executado (D13: uma rede, ≈ 10 minutos, 15 domínios, só
+C3; D14: sem coleta definitiva, a base da S02 é a final; conformidade metodológica,
+issue #130). Resultado por categoria:
+
+| Categoria | Antes | Depois |
+| --- | --- | --- |
+| Natureza | Aplicada | Mantida |
+| Objetivos | Explicativa, com componente descritivo | Explicativa só na Q1; Q3 e Q4 descritivas/exploratórias; Q2 não executada |
+| Abordagem | Quantitativa | Mantida |
+| Procedimentos | Experimental, com apoio documental | Mantida; confirmada por C8 e C9 |
+| Temporalidade | Longitudinal curta | Transversal com medidas repetidas; não houve coleta longitudinal (D14) |
+| Controle | Experimento de campo em blocos aleatorizados | Mesma classe, com "um único local" e "unidades não sorteadas na S02" |
+| Nível de evidência | Comparativo aleatorizado, alcance local | Estudo aleatorizado único e pequeno; evidência preliminar |
+
+Dos ajustes previstos no item 3 acima, o de temporalidade foi aplicado (pela
+duração da coleta, não pela escala da aula), e o de controle foi separado em
+dois casos (domínios escolhidos à mão na S02 × sorteados para uma coleta
+futura). **Situação:** classificação
+revisada; continua pendente apenas a conferência dos nomes dos níveis com o
+material da Aula 8 (D10).
+
 ---
 
 ## Parte 7 — Pendência 3: divisão de responsabilidades

@@ -198,6 +198,21 @@ resposta em cache e precisou encaminhar.
 | **Construto** | S1 usa o TTL da consulta anterior no lugar do TTL autoritativo, que só existe com a zona (D1) | O critério de autoaquecimento é aproximado |
 | **Construto** | Latência medida no cliente inclui o processamento do Python | Faz parte do custo do protocolo, declarado na 10.7 |
 | **Externa** | Uma rede, Wi-Fi, 10 minutos de uma tarde, 15 domínios de piloto | Nada se generaliza para outras redes, horários ou para o Brasil |
+| **Conclusão** | Análise feita por quem coletou (D14), sem revisão independente | Mitigada pelo pré-registro e pelos scripts; S1 e S2, que derrubam a H-a, são citadas com o mesmo destaque |
+| **Interna** | O coletor foi corrigido depois deste lote (R8, V5): os dados carregam a cadência, a ordem e o registro do DoH antigos | Uma coleta futura seria outro lote e não poderia ser somada a este |
+| **Construto** | O "padrão" é o roteador doméstico, não o resolvedor do provedor (R6-b) | Nenhum resultado do padrão se aplica a resolvedores de provedor |
+| **Externa** | Interação entre o local e o tratamento: o Δ depende da rota entre o provedor e os PoPs | O sinal do Δ pode inverter em outra rede; só uma coleta em várias redes resolveria isso |
+
+**Limitações dos resultados finais da S02** (não houve coleta definitiva, D14; detalhe em
+[`AmeacasAValidade.md`](../../Docs/AmeacasAValidade.md), seções 7 e 8): uma
+única rede, durante 10 minutos, com 15 domínios; sem cache controlado (Q2 e H-b sem resposta); E-2 com um único
+nome; "padrão" igual a encaminhador doméstico; um executor; só IPv4,
+registros A, Wi-Fi e um cliente; só desempenho e falha. Na prática, o estudo
+deve ser lido como **estudo aleatorizado de um único local**: a Q3 (custo de
+abrir conexão cifrada) é o resultado mais robusto; a vantagem do 1.1.1.1 na
+Q1 é pequena e não separável da rota e do cache; a Q4 não distingue os
+resolvedores. O texto pronto para o relatório final está na seção 9 daquele
+documento.
 
 ---
 

@@ -13,7 +13,9 @@ situação da entrega em [`ChecklistEntregaSprint01.md`](ChecklistEntregaSprint0
 > [`ProtocoloExperimental.md`](ProtocoloExperimental.md) (issue #129, 24/11/2026).
 > Onde ele divergir deste documento — hipóteses (6), definição do resolvedor
 > padrão (9.5), restrição a IPv4 (9.4) e faixas horárias (M10) —, vale o
-> protocolo. Este texto permanece como registro da Sprint 01.
+> protocolo. Este texto permanece como registro da Sprint 01, com uma
+> exceção: a **seção 8** (classificação da pesquisa) foi revisada em
+> 28/11/2026 para refletir o experimento executado na S02.
 
 > **Convenção usada no texto.** **[Fato]** marca informação comprovada por
 > fonte citada ou por medição do grupo. **[Hipótese]** marca expectativa ou
@@ -272,7 +274,7 @@ etapas 5 a 9 entre os Participantes A, B e C ainda precisa ser combinada
 | 1 | Escolha do software e levantamento documental das evidências | Seções 1 a 5 | S01 (feito) |
 | 2 | Pergunta de pesquisa, hipóteses e GQM | Seções 6 e 7 | S01 (feito) |
 | 3 | Pilotos de viabilidade da instrumentação | Seção 7.2 e scripts em `Lab5/Sprint01/piloto/` | S01 (feito) |
-| 4 | Classificação da pesquisa, desenho, plano de coleta e plano de análise | Seções 8, 9 e 10 | S01 (feito, com decisões pendentes) |
+| 4 | Classificação da pesquisa, desenho, plano de coleta e plano de análise | Seções 8, 9 e 10 | S01 (feito, com decisões pendentes); seção 8 revisada na S02 contra a execução |
 | 5 | Validação de cada rede de coleta (resolvedor padrão, interceptação, ambiente) | Ficha de cada rede (seção 9.5) | S02 |
 | 6 | Seleção e qualificação dos domínios; preparação da zona de teste | Lista de domínios congelada e versionada | S02 |
 | 7 | Coleta contínua de pelo menos 7 dias | Registros brutos (CSV ou Parquet) | S02 |
@@ -529,47 +531,221 @@ conclusões até os registros brutos.
 
 ## 8. Classificação da pesquisa
 
-> **Versão provisória, não validada com o material do professor [Pendente].**
-> Em 18/11/2026 o material da Aula 8 foi procurado no repositório, em todas
-> as branches, no histórico do Git, nos relatórios finais dos Labs 01 e 02 e
-> na pasta da disciplina, e não foi encontrado. Os **nomes** das sete
-> categorias abaixo foram informados pelo grupo como os da Aula 8. Os
-> **níveis** de cada categoria e suas definições vêm de Prodanov e Freitas
-> [R39], Wohlin et al. [R18] e Kitchenham [R38], e ainda precisam ser
-> confrontados com a aula. Quando houver divergência, vale a classificação da
-> disciplina.
+> **Revisão de 28/11/2026 (Sprint 02).** A classificação da S01 era um
+> plano: descrevia o estudo que a seção 9 previa (3 redes, 7 dias, 80 nomes por
+> rodada, condições C1 a C3). Esta revisão confere cada categoria com o que de
+> fato foi executado:
+>
+> - **base analisada na S02 (D13):** uma rede (`rede-c`), 60 rodadas a cada
+>   10 s (≈ 10 minutos, 24/11/2026), 15 domínios escolhidos à mão, só C3,
+>   1.500 consultas, 0 falhas
+>   ([`resultados/README.md`](../Sprint02/resultados/README.md));
+> - **conformidade com o desenho:** 3 itens conformes, 10 divergentes e 1 não
+>   exercitado, entre eles os blocos completos (C8) e a ordem sorteada (C9),
+>   que são conformes
+>   ([`conformidade_metodologica.md`](../Sprint02/resultados/conformidade_metodologica.md));
+> - **sem coleta definitiva (D14):** a coleta de 7 dias na `rede-c` foi
+>   iniciada em 28/11/2026 às 17:12 e interrompida depois de 1 rodada, por
+>   falta de tempo; a base da S02 é a **final**. O coletor e os 180 domínios
+>   sorteados ficam prontos para uma coleta futura
+>   ([`dominios/README.md`](../Sprint02/dominios/README.md)).
+>
+> A classificação vale para a base da S02. Onde uma coleta futura de 7 dias
+> mudaria a categoria, o texto diz.
+>
+> **Sobre a Aula 8.** O material da aula continua fora do repositório (ver
+> [`RegistroDeRevisao.md`](RegistroDeRevisao.md), Parte 6). Os **nomes** das
+> sete categorias foram informados pelo grupo como os da aula. Os **níveis** e
+> as definições vêm de Prodanov e Freitas [R39], Wohlin et al. [R18] e
+> Kitchenham [R38]. Se a aula usar outra escala, vale a da disciplina, e a
+> seção 8.4 diz o que muda **[Pendente]**.
 
-| Categoria | Classificação | Justificativa |
-| --- | --- | --- |
-| **Natureza** | Aplicada | Gera conhecimento para uma decisão prática: qual resolvedor e qual protocolo configurar em uma rede [R39]. |
-| **Objetivos** | Explicativa, com componente descritivo | Testa se o fator "resolvedor" e o fator "protocolo/conexão" produzem diferenças de latência e de falhas (explicativa) e caracteriza as distribuições observadas (descritiva) [R39]. O estudo não explica o **mecanismo interno** dos resolvedores, como o efeito do ECS, que fica como hipótese. |
-| **Abordagem** | Quantitativa | Todas as variáveis dependentes são numéricas (ms, %) e a análise é estatística. |
-| **Procedimentos** | Experimental, apoiada por pesquisa documental | Os pesquisadores manipulam os tratamentos e randomizam a ordem de aplicação (experimental). As evidências das seções 3 a 5 vêm de documentos oficiais e relatórios técnicos (documental) [R39]. |
-| **Temporalidade** | Longitudinal de curta duração | As mesmas redes e os mesmos nomes são medidos repetidamente ao longo de pelo menos 7 dias, justamente para observar a variação no tempo (M10). Uma única rodada seria um estudo transversal. |
-| **Controle das variáveis** | Experimento controlado de campo, em blocos completos aleatorizados | Todo nome recebe todos os tratamentos, em ordem aleatória a cada rodada, o que caracteriza um desenho em blocos com alocação aleatória da ordem. Por isso não é um quase-experimento no sentido de Wohlin et al. [R18]. O ambiente, porém, é a internet real (*in vivo*), sem controle sobre rotas e carga. As redes não são sorteadas, o que limita a generalização, mas não muda a classificação do controle. |
-| **Nível de evidência** | Estudo comparativo com aleatorização, de alcance local | Na hierarquia de evidências adaptada à Engenharia de Software por Kitchenham [R38], estudos com alocação aleatória ficam acima de estudos comparativos sem aleatorização e de estudos de caso. O estudo tem boa validade interna, pelos tratamentos pareados e pela ordem aleatória, mas validade externa limitada às redes medidas. O nível exato na escala da Aula 8 precisa ser conferido **[Pendente]**. |
+### 8.1 Quadro-resumo
 
-**Ajustes previstos se a Aula 8 usar outra escala.** Para agilizar a
-conferência pelo Participante B:
+| Categoria | Classificação da S01 (provisória) | Classificação revisada | Mudou? |
+| --- | --- | --- | --- |
+| **Natureza** | Aplicada | Aplicada | Não |
+| **Objetivos** | Explicativa, com componente descritivo | Explicativa na Q1 (E-1); descritiva e exploratória na Q3 e na Q4; a Q2 não foi executada | **Sim**, no alcance |
+| **Abordagem** | Quantitativa | Quantitativa | Não |
+| **Procedimentos** | Experimental, apoiada por pesquisa documental | Experimental, apoiada por pesquisa documental | Não (justificativa reforçada) |
+| **Temporalidade** | Longitudinal de curta duração | **Transversal com medidas repetidas** (não houve coleta de 7 dias, D14) | **Sim** |
+| **Controle das variáveis** | Experimento controlado de campo, em blocos completos aleatorizados | Experimento controlado de campo, em blocos completos aleatorizados, **em um único local** (uma rede), com ordem sorteada mas unidades escolhidas à mão na base da S02 | **Sim**, nos qualificadores |
+| **Nível de evidência** | Estudo comparativo com aleatorização, de alcance local | Desenho de estudo aleatorizado, **um único estudo pequeno**, em um único local: evidência preliminar, de alcance local | **Sim** (rebaixado) |
 
-- **Objetivos (exploratória × descritiva × explicativa):** se a aula pedir um
-  único nível, usar **explicativa**, porque o estudo testa hipóteses sobre o
-  efeito de fatores manipulados.
-- **Procedimentos:** se a lista da aula não tiver "experimental" separado de
-  "estudo de caso" ou "levantamento", **experimental** continua sendo o mais
-  adequado, porque há manipulação dos tratamentos.
-- **Temporalidade (transversal × longitudinal):** se a aula definir
-  "longitudinal" como acompanhamento por meses ou anos, a classificação mais
-  honesta passa a ser "transversal com medidas repetidas", e a justificativa
-  precisa mencionar os 7 dias.
-- **Controle das variáveis (experimental × quase-experimental × não
-  experimental):** se a aula exigir sorteio das unidades, e não só da ordem
-  dos tratamentos, para chamar o estudo de experimento, a classificação passa a
-  ser **quase-experimento**. As redes não são sorteadas, e esse ponto precisa
-  ser conferido.
-- **Nível de evidência:** usar a escala da aula. A justificativa acima
-  (aleatorização da ordem, pareamento, alcance local) vale para qualquer
-  escala.
+### 8.2 Justificativa de cada categoria
+
+**1. Natureza: aplicada.** O estudo gera conhecimento para uma decisão
+prática: qual resolvedor e qual protocolo configurar em uma rede doméstica
+[R39]. O que foi executado confirma isso: as respostas da S02 são de uso
+direto (por exemplo, "nesta rede o 1.1.1.1 é 2 ms mais rápido que o 8.8.8.8,
+diferença que o usuário não percebe"). Não há contribuição teórica, como um
+modelo do funcionamento interno dos resolvedores, que justificasse chamar a
+pesquisa de básica.
+
+**2. Objetivos: explicativa na Q1, descritiva e exploratória no resto.** A
+S01 tratava o estudo inteiro como explicativo. A execução mostrou que só uma
+parte dele chegou lá:
+
+- **Q1 / H-a (E-1): explicativa.** Os tratamentos foram manipulados, a ordem
+  foi sorteada e houve teste de hipótese confirmatório (Friedman e Wilcoxon
+  com correção de Holm). É a pergunta pela qual o estudo atribui uma diferença
+  ao fator "resolvedor" [R39].
+- **Q3 (E-2): descritiva e exploratória.** A unidade pré-registrada (a
+  janela de 6 h) tem um único valor em 10 minutos, então o custo de DoT e DoH
+  foi apenas medido e descrito, sem teste confirmatório
+  ([`testes_hipotese.md`](../Sprint02/resultados/testes_hipotese.md)). Mesmo
+  numa coleta de 7 dias o E-2 teria um único nome (`wikipedia.org`, modo B)
+  e continuaria exploratório.
+- **Q4 (falhas): descritiva.** Com 0 falhas em 1.500 consultas, o estudo só
+  pode estimar um limite superior (IC de Wilson), não comparar resolvedores.
+- **Q2 (cache controlado): não executada.** Sem a zona DNS do grupo (D1),
+  não houve C1 nem C2. A Q2 fica fora da classificação da S02, e não há como
+  classificá-la como explicativa.
+
+Se a aula pedir um único nível, vale **explicativa**, porque a pergunta
+principal (Q1) foi respondida com hipótese pré-registrada e teste
+confirmatório. O texto deve dizer, porém, que Q3 e Q4 são exploratórias.
+
+**3. Abordagem: quantitativa.** Todas as variáveis dependentes são numéricas
+(latência em ms, proporção de falhas em %), e as conclusões vêm de estatística
+descritiva e inferencial. Nenhum dado qualitativo, como entrevista ou análise
+de conteúdo, entrou na análise. A classificação da rede (seção 9.5) gera uma
+categoria, (a), (b) ou (c), mas ela é derivada de medições (ASN dos upstreams)
+e funciona como covariável, não como dado qualitativo.
+
+**4. Procedimentos: experimental, apoiada por pesquisa documental.** Os
+pesquisadores definem os tratamentos (resolvedor × protocolo × conexão), aplicam
+todos eles a cada unidade e sorteiam a ordem de aplicação a cada rodada, o que
+caracteriza o procedimento experimental [R18][R39]. A execução confirma a
+classificação: a conformidade mostra blocos completos (C8: 300 blocos no E-1 e
+120 no E-2, nenhum incompleto) e ordem sem viés de posição (C9: posição média
+entre 11,2 e 14,4, de 1 a 25). O apoio documental continua nas seções 3 a 5,
+que se baseiam em documentação oficial e relatórios técnicos. O estudo não é
+um levantamento, porque não colhe opinião nem registro de terceiros, nem um
+estudo de caso, porque o pesquisador intervém no que é medido.
+
+**5. Temporalidade: transversal com medidas repetidas.** É a correção mais importante em relação à S01. A
+classificação "longitudinal de curta duração" pressupunha 7 dias de medidas
+repetidas para observar a variação no tempo (M10, faixa horária, dia útil ×
+fim de semana). A base analisada na S02 cobre ≈ 10 minutos de um único
+horário: as 60 rodadas são medidas repetidas de um mesmo recorte, não um
+acompanhamento ao longo do tempo, e a conformidade registra que não há faixa
+horária nem comparação de dias (C2). Por isso os resultados da S02 são
+classificados como **transversais com medidas repetidas**.
+
+A coleta de 7 dias que retomaria o desenho longitudinal foi iniciada em
+28/11/2026 e interrompida depois de 1 rodada, por falta de tempo (D14). A
+classificação final da S02 é, portanto, **transversal com medidas
+repetidas**. Uma coleta futura de 7 dias seria longitudinal de curta duração;
+se a aula reservar "longitudinal" para estudos de meses, valeria
+"transversal com medidas repetidas ao longo de 7 dias".
+
+**6. Controle das variáveis: experimento controlado de campo, em blocos
+completos aleatorizados, em um único local.** O critério de Wohlin et al.
+[R18] para separar experimento de quase-experimento é a atribuição aleatória
+dos tratamentos. Aqui **toda unidade recebe todos os tratamentos** (desenho
+intrassujeito, em blocos), e o que se sorteia é a **ordem** de aplicação, a
+cada rodada. Não existe atribuição de tratamento a grupos que pudesse ser
+feita sem sorteio, e por isso o estudo não é um quase-experimento nesse
+sentido. O controle foi verificado nos dados (C8 e C9) e é, nas palavras da
+conformidade, "o que separa este estudo de uma observação".
+
+A execução impõe três qualificadores que a S01 não tinha:
+
+- **Campo (*in vivo*):** as medições correm na internet real, sem controle
+  sobre rotas, carga dos resolvedores ou troca de ponto de presença. O RTT e o
+  PoP são registrados como covariáveis, mas não controlados.
+- **Um único local:** há uma rede só (D13 e D14). A rede não é uma unidade
+  sorteada, é o próprio local do experimento, e sem réplica em outras redes
+  não se sabe se a direção do efeito se repete (C1). Além disso, o resolvedor
+  padrão da `rede-c` é um roteador que encaminha à Cloudflare (classificação
+  (b), ficha de 28/11/2026), então o tratamento "padrão" mede "encaminhador
+  local com cache", não um terceiro resolvedor independente.
+- **Unidades:** na base da S02 os 15 domínios foram escolhidos à mão, sem
+  estratos (C4), o que limita a generalização para "domínios em geral", mas
+  não a validade da comparação, já que cada domínio é seu próprio controle.
+  Para uma coleta futura, os 180 domínios já foram **sorteados** em três
+  estratos com semente registrada (20261128), o que corrigiria esse ponto;
+  a S02 não os usou (D14).
+
+Uma ressalva de implementação: na base da S02 a ordem foi sorteada sobre a
+rodada inteira, e não dentro do bloco, e as consultas de um mesmo nome ficaram
+até 1,8 s distantes (C10). Isso não muda a classificação, porque a ordem
+continua aleatória, e foi corrigido no coletor para uma coleta futura
+(Protocolo, R8).
+
+**7. Nível de evidência: estudo aleatorizado único, pequeno e de um único
+local, com evidência preliminar.** Na hierarquia de Kitchenham [R38], adaptada
+da medicina para a Engenharia de Software, estudos com alocação aleatória ficam
+acima de estudos comparativos sem aleatorização, de estudos de caso e de
+opinião de especialistas; o topo é a revisão sistemática de vários estudos
+aleatorizados. Pelo **desenho**, este estudo está no nível dos estudos
+aleatorizados. Pela **execução**, ele fica abaixo do que esse nível pressupõe,
+que é um estudo de tamanho adequado:
+
+- a unidade de inferência da Q1 é o domínio, e na base da S02 o n é **15**
+  (não os 180 planejados). O melhor p observado é 0,022, e dois ou três nomes
+  a mais do outro lado derrubariam a H-a (C4);
+- a H-a é **sustentada** no teste primário, mas **frágil** na sensibilidade:
+  a diferença de 2 ms deixa de ser distinguível de zero quando se desconta o
+  RTT (S2);
+- uma rede, um horário e 10 minutos não sustentam generalização para
+  "redes brasileiras", que é o tema do experimento.
+
+O resultado é tratado como **evidência preliminar, de alcance local**: vale
+para a `rede-c`, naqueles 10 minutos, e indica o que uma coleta maior
+deveria confirmar. Pela D14 não haverá essa coleta na S02, e este é o nível
+final. Uma coleta de 7 dias com n = 180 domínios sorteados aproximaria o
+estudo do nível que o desenho permite, mas continuaria sendo um estudo único
+em uma rede. Quando a escala da Aula 8 for conferida, este parágrafo deve usar o
+nome do nível dela **[Pendente]**.
+
+### 8.3 Correções em relação à classificação provisória da S01
+
+| Categoria | S01 | Problema encontrado na execução | Correção |
+| --- | --- | --- | --- |
+| Objetivos | Explicativa para o estudo inteiro | E-2 sem teste confirmatório; Q2 sem dado; Q4 sem falhas | Explicativa só na Q1; Q3 e Q4 exploratórias/descritivas; Q2 fora |
+| Temporalidade | Longitudinal (7 dias) | A base da S02 tem ≈ 10 minutos (D13, C2) | Transversal com medidas repetidas; não houve coleta longitudinal (D14) |
+| Controle | Experimento de campo em blocos aleatorizados | Uma rede (C1); domínios escolhidos à mão (C4); padrão é encaminhador | Mesma classe, com os qualificadores "um único local" e "unidades não sorteadas na S02" |
+| Nível de evidência | Comparativo aleatorizado, alcance local | n = 15, efeito frágil na sensibilidade | Estudo aleatorizado único e pequeno; evidência preliminar |
+
+Os ajustes previstos na S01 "caso a Aula 8 use outra escala" foram resolvidos
+assim:
+
+- **Objetivos, um único nível:** explicativa (mantido), com a ressalva de Q3
+  e Q4 exploratórias.
+- **Procedimentos:** experimental (mantido); a execução confirmou a
+  manipulação e o sorteio.
+- **Temporalidade:** o ajuste para "transversal com medidas repetidas" foi
+  **aplicado** à base da S02, agora não por causa da escala da aula, mas
+  porque a coleta durou 10 minutos.
+- **Controle:** a dúvida era se a aula exige sorteio das **unidades** para
+  chamar o estudo de experimento. A revisão separa os dois casos: as redes não
+  são unidades, são o local (há uma só), e os domínios, que são as unidades de
+  inferência, foram escolhidos à mão na S02 (os 180 sorteados ficaram para
+  uma coleta futura, D14). Se a aula exigir sorteio das unidades, a S02
+  passa a **quase-experimento**.
+- **Nível de evidência:** continua dependendo da escala da aula (8.4).
+
+### 8.4 Consistência entre o planejado e o executado, e o que falta
+
+A classificação planejada e a executada coincidem em natureza, abordagem e
+procedimentos, e na classe do controle das variáveis. Elas divergem onde a
+coleta foi encurtada (D13, ratificada pela D14): temporalidade, alcance dos objetivos e nível de
+evidência. As divergências estão registradas aqui e na conformidade
+metodológica, e o relatório deve citar a classificação **revisada**, não a da
+S01.
+
+Pendências:
+
+1. **Conferir os nomes dos níveis com a Aula 8** (D10). Pontos sensíveis:
+   temporalidade (o que a aula chama de longitudinal), controle (se exige
+   sorteio das unidades) e nível de evidência (qual escala).
+
+Temporalidade e nível de evidência são **finais**: sem a coleta definitiva
+(D14), ficam transversal com medidas repetidas e evidência preliminar. Só
+seriam revistos se uma coleta de 7 dias fosse feita depois da S02.
+
 
 ---
 
@@ -876,6 +1052,12 @@ com o valor de 2.000 ms para mostrar o efeito das falhas sobre a cauda (p95).
 
 ### 10.7 Ameaças à validade
 
+> **Sprint 02.** Esta tabela registra as ameaças **previstas** antes da
+> coleta. As ameaças do experimento **executado**, as limitações que
+> permanecem e o impacto delas na interpretação estão consolidados em
+> [`AmeacasAValidade.md`](AmeacasAValidade.md) (seções 1 a 4, 7 e 8), que vale
+> para o relatório final.
+
 Organizadas nos quatro tipos de Wohlin et al. [R18]:
 
 | Tipo | Ameaça | Mitigação ou declaração |
@@ -940,10 +1122,11 @@ Organizadas nos quatro tipos de Wohlin et al. [R18]:
    alternativo, sem C1 e C2, descrito na seção 9.3.
 9. **Classificação das sete categorias sem o material da Aula 8.** O material
    não foi encontrado no repositório, no histórico do Git, nos relatórios
-   anteriores nem na pasta da disciplina. *Mitigação:* a seção 8 traz uma
-   classificação provisória com justificativas e com o ajuste previsto caso a
-   Aula 8 use outros níveis; a conferência com o material do professor
-   continua pendente.
+   anteriores nem na pasta da disciplina. *Mitigação:* a seção 8 foi revisada
+   em 28/11/2026 contra o que foi executado nas S01 e S02 (D13, D14 e
+   conformidade metodológica), com justificativa por categoria e o efeito de
+   cada escala alternativa (8.3 e 8.4); a conferência dos nomes dos níveis com
+   o material do professor continua pendente.
 10. **Divisão de responsabilidades ainda não confirmada.** O texto foi redigido
     por A, inclusive seções que cabem a B e C. *Mitigação:* a tabela de
     responsabilidade no início do documento marca essas seções como rascunho

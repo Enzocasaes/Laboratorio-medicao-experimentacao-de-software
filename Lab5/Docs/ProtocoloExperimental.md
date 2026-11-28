@@ -562,7 +562,7 @@ pare a coleta nem seja resolvida de modos diferentes em cada rede.
 | **D4** | Intervalo | 30 min. C mediu que o tempo da rodada não limita | B e C | 30 min | Não |
 | **D5** | Duração e simultaneidade | 7 dias corridos, começando num dia útil, **nas três redes ao mesmo tempo** | Grupo | **Resolvida pela D14:** não haverá coleta definitiva na S02, por falta de tempo | Não (resolvida) |
 | **D9** | Responsáveis pelas etapas 5–9 | Registro, Parte 7 | Grupo | A proposta da Parte 7 vale | Não |
-| **D10** | Sete categorias conforme a Aula 8 | — | B | Classificação provisória (Planejamento, 8) | Não |
+| **D10** | Sete categorias conforme a Aula 8 | — | B | Classificação **revisada contra a execução** em 28/11/2026 (Planejamento, 8): temporalidade passa a transversal com medidas repetidas na base da S02, objetivos explicativos só na Q1, nível de evidência rebaixado a preliminar. Falta só conferir os nomes dos níveis com a Aula 8 (Planejamento, 8.4) | Não |
 | **D11** | Verificações de fonte | — | A | Ressalvas no texto | Não |
 | **D12** | Artefato por participante em cada sprint | — | Grupo | Seguir a regra do Lab02 por precaução | Não |
 | **L1** | Lista de domínios de C3 (Tranco congelada, 3 estratos, sorteio com semente, primeira linha reservada ao E-2), no formato `dominio estrato` por linha, com 60 por estrato | Planejamento, 9.7; R7; V1 | B | **Gerada em 28/11/2026** pela regra pré-registrada: Tranco `947L2`, semente 20261128, qualificação nos dois públicos ([README](../Sprint02/dominios/README.md)). B confirma no aceite ou registra objeção | Não (resolvida) |
