@@ -149,7 +149,7 @@ software no sentido de Zuse [R50].
 | --- | --- | --- | --- |
 | **S01** | escolha do software e evidências; pergunta, hipóteses e GQM; pilotos; desenho e plano de análise; instrumentação | A (planejamento), B (desenho), C (instrumentação e análise) | #121 e demais da S01 **[Pendente: números]** |
 | **S02** | protocolo experimental (#129); consistência metodológica (#130); ameaças à validade (#131); coleta (#132); base consolidada (#133); validação (#134); descritiva (#135); testes de hipótese (#136); gráficos e consolidação (#137) | pela D14, os três papéis foram executados pelo Participante C | #129–#137 |
-| **S03** | revisão das sete categorias; ameaças e limitações; metodologia consolidada; evidências; reprodução; rascunho do relatório; impacto; conclusões; apresentação | A: Issues 01–03; B: 04–06; C: 07–09 | **[Pendente: números]** |
+| **S03** | revisão das sete categorias; ameaças e limitações; metodologia consolidada; evidências; reprodução; rascunho do relatório; impacto; conclusões | A: Issues 01–03; B: 04–06; C: 07–08 | **[Pendente: números]** |
 
 **Configuração do processo.** **[Pendente]** colunas do board (mínimo
 Backlog → To Do → Doing → Review → Done), limite de WIP da coluna Doing e
