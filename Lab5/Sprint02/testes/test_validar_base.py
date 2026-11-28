@@ -364,10 +364,20 @@ class TestPrivacidade(ComBase):
 
 
 class TestPreenchimento(unittest.TestCase):
-    def test_doh_nova_nao_tem_handshake(self):
+    def test_doh_nova_aceita_handshake_e_versoes_sem_exigir(self):
+        """Depois da correcao V5 o DoH grava handshakes e versoes; o bruto
+        antigo, sem eles, continua valido (livre, e nao esperado)."""
         linha = consulta(experimento="E-2", protocolo="DoH", conexao="nova", usou_tcp="")
-        self.assertEqual(vb.preenchimento("t_tcp_ms", linha), "vazio")
+        for coluna in ("t_tcp_ms", "t_tls_ms", "tls_versao", "http_versao"):
+            self.assertEqual(vb.preenchimento(coluna, linha), "livre", coluna)
         self.assertEqual(vb.preenchimento("usou_tcp", linha), "vazio")
+
+    def test_doh_reaproveitado_tem_versoes_mas_nao_handshake(self):
+        linha = consulta(experimento="E-2", protocolo="DoH", conexao="reaproveitada",
+                         usou_tcp="")
+        self.assertEqual(vb.preenchimento("t_tcp_ms", linha), "vazio")
+        self.assertEqual(vb.preenchimento("tls_versao", linha), "livre")
+        self.assertEqual(vb.preenchimento("http_versao", linha), "livre")
 
     def test_dot_nova_com_sucesso_espera_handshake(self):
         linha = consulta(experimento="E-2", protocolo="DoT", conexao="nova", usou_tcp="")

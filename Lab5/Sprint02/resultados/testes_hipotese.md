@@ -3,7 +3,7 @@
 > Gerado por `python Sprint02/inferencia.py` (issue #136). **Não editar à mão.**
 > Base validada, lote `provisoria` (decisão D13): 1500 consultas, 60 rodadas, rede-c. Bootstrap por conglomerado com 10000 réplicas, semente 42.
 
-Como ler as colunas: **Δ** = latência do primeiro tratamento − a do segundo, pareada no bloco (rodada × nome). **Δ relativo** = Δ ÷ mediana do segundo. **r** = |Z|/√n do Wilcoxon (Cohen: 0,1 / 0,3 / 0,5). **δ de Cliff** sobre as medianas por unidade, > 0 quando o primeiro tende a ser mais rápido (Romano: 0,147 / 0,33 / 0,474). **Vitórias** = blocos em que o primeiro foi mais rápido por mais de 1 ms, entre os decididos, com IC por bootstrap por conglomerado (M5).
+Como ler as colunas: **Δ** = latência do primeiro tratamento − a do segundo, pareada no bloco (rodada × nome); **Δ mediano** é a mediana de todos os Δ pareados, e o IC 95% é o do bootstrap por conglomerado sobre essa mesma estatística. **Δ na unidade** = mediana das medianas de Δ por unidade de inferência — é a grandeza que o Wilcoxon testa (Protocolo, 3.1); as duas diferem quando as unidades têm dispersões diferentes. **Δ relativo** = Δ ÷ mediana do segundo. **r** = |Z|/√n do Wilcoxon (Cohen: 0,1 / 0,3 / 0,5) — é o tamanho de efeito **pareado**, o principal. **δ de Cliff** sobre as medianas por unidade, > 0 quando o primeiro tende a ser mais rápido (Romano: 0,147 / 0,33 / 0,474); como compara as duas distribuições sem o pareamento, é complementar ao r e não o substitui. **Vitórias** = blocos em que o primeiro foi mais rápido por mais de 1 ms, entre os decididos, com IC por bootstrap por conglomerado (M5).
 
 ## 1. Vereditos
 
@@ -22,10 +22,10 @@ Regra R1 (ProtocoloExperimental, 3.2): teste bilateral; a hipótese só é **sus
 
 Família de Holm: as duas comparações abaixo (ProtocoloExperimental, 3.2).
 
-| Comparação | Unid. | Δ mediano (ms) | IC 95% | Δ relativo | p (Wilcoxon) | p (Holm) | r | δ de Cliff | Vitórias [IC 95%] |
-|---|---|---|---|---|---|---|---|---|---|
-| 1.1.1.1 − 8.8.8.8 | 15 | -2.0 | [-3.1; -1.2] | -12% | 0.0215 | 0.0215 | 0.59 grande | +0.64 grande | 71% (185/261) [61%; 80%] |
-| 1.1.1.1 − padrão | 15 | +10.4 | [+9.3; +11.4] | +310% | 0.0001 | 0.0002 | 0.87 grande | -0.88 grande | 14% (42/294) [7%; 23%] |
+| Comparação | Unid. | Δ mediano (ms) | IC 95% | Δ na unidade (ms) | Δ relativo | p (Wilcoxon) | p (Holm) | r | δ de Cliff | Vitórias [IC 95%] |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1.1.1.1 − 8.8.8.8 | 15 | -2.0 | [-3.1; -1.2] | -1.8 | -12% | 0.0215 | 0.0215 | 0.59 grande | +0.64 grande | 71% (185/261) [61%; 80%] |
+| 1.1.1.1 − padrão | 15 | +10.4 | [+9.3; +11.4] | +10.2 | +310% | 0.0001 | 0.0002 | 0.87 grande | -0.88 grande | 14% (42/294) [7%; 23%] |
 
 Δ negativo = o 1.1.1.1 respondeu mais rápido.
 
@@ -76,21 +76,21 @@ A coleta inteira cabe numa janela de 6 h, e com uma unidade não há o que reamo
 
 **1.1.1.1** (Holm sobre as 4 comparações)
 
-| Comparação | Unid. | Δ mediano (ms) | IC 95% | Δ relativo | p (Wilcoxon) | p (Holm) | r | δ de Cliff | Vitórias [IC 95%] |
-|---|---|---|---|---|---|---|---|---|---|
-| DoT nova − Do53 | 60 | +57.0 | [+54.2; +62.1] | +401% | 1.7e-11 | 6.7e-11 | 0.87 grande | -1.00 grande | 0% (0/60) [0%; 0%] |
-| DoT reaproveitada − Do53 | 60 | -1.3 | [-1.8; +0.5] | -9% | 0.1322 | 0.2644 | 0.19 pequeno | +0.12 desprezivel | 62% (31/50) [48%; 75%] |
-| DoH nova − Do53 | 60 | +48.1 | [+45.2; +52.2] | +339% | 1.7e-11 | 6.7e-11 | 0.87 grande | -1.00 grande | 0% (0/60) [0%; 0%] |
-| DoH reaproveitada − Do53 | 60 | +0.9 | [-0.5; +1.5] | +7% | 0.3750 | 0.3750 | 0.11 pequeno | -0.12 desprezivel | 38% (18/48) [24%; 51%] |
+| Comparação | Unid. | Δ mediano (ms) | IC 95% | Δ na unidade (ms) | Δ relativo | p (Wilcoxon) | p (Holm) | r | δ de Cliff | Vitórias [IC 95%] |
+|---|---|---|---|---|---|---|---|---|---|---|
+| DoT nova − Do53 | 60 | +57.0 | [+54.2; +62.1] | +57.0 | +401% | 1.7e-11 | 6.7e-11 | 0.87 grande | -1.00 grande | 0% (0/60) [0%; 0%] |
+| DoT reaproveitada − Do53 | 60 | -1.3 | [-1.8; +0.5] | -1.3 | -9% | 0.1322 | 0.2644 | 0.19 pequeno | +0.12 desprezivel | 62% (31/50) [48%; 75%] |
+| DoH nova − Do53 | 60 | +48.1 | [+45.2; +52.2] | +48.1 | +339% | 1.7e-11 | 6.7e-11 | 0.87 grande | -1.00 grande | 0% (0/60) [0%; 0%] |
+| DoH reaproveitada − Do53 | 60 | +0.9 | [-0.5; +1.5] | +0.9 | +7% | 0.3750 | 0.3750 | 0.11 pequeno | -0.12 desprezivel | 38% (18/48) [24%; 51%] |
 
 **8.8.8.8** (Holm sobre as 4 comparações)
 
-| Comparação | Unid. | Δ mediano (ms) | IC 95% | Δ relativo | p (Wilcoxon) | p (Holm) | r | δ de Cliff | Vitórias [IC 95%] |
-|---|---|---|---|---|---|---|---|---|---|
-| DoT nova − Do53 | 60 | +114.3 | [+110.9; +119.7] | +763% | 1.7e-11 | 6.7e-11 | 0.87 grande | -0.97 grande | 0% (0/60) [0%; 0%] |
-| DoT reaproveitada − Do53 | 60 | -0.8 | [-1.5; +0.3] | -5% | 0.4913 | 0.4913 | 0.09 desprezivel | +0.04 desprezivel | 58% (28/48) [44%; 72%] |
-| DoH nova − Do53 | 60 | +107.1 | [+101.6; +112.4] | +715% | 1.8e-11 | 6.7e-11 | 0.87 grande | -0.95 grande | 2% (1/60) [0%; 5%] |
-| DoH reaproveitada − Do53 | 60 | +2.1 | [-0.4; +4.2] | +14% | 0.0337 | 0.0674 | 0.27 pequeno | -0.36 medio | 38% (21/55) [25%; 51%] |
+| Comparação | Unid. | Δ mediano (ms) | IC 95% | Δ na unidade (ms) | Δ relativo | p (Wilcoxon) | p (Holm) | r | δ de Cliff | Vitórias [IC 95%] |
+|---|---|---|---|---|---|---|---|---|---|---|
+| DoT nova − Do53 | 60 | +114.3 | [+110.9; +119.7] | +114.3 | +763% | 1.7e-11 | 6.7e-11 | 0.87 grande | -0.97 grande | 0% (0/60) [0%; 0%] |
+| DoT reaproveitada − Do53 | 60 | -0.8 | [-1.5; +0.3] | -0.8 | -5% | 0.4913 | 0.4913 | 0.09 desprezivel | +0.04 desprezivel | 58% (28/48) [44%; 72%] |
+| DoH nova − Do53 | 60 | +107.1 | [+101.6; +112.4] | +107.1 | +715% | 1.8e-11 | 6.7e-11 | 0.87 grande | -0.95 grande | 2% (1/60) [0%; 5%] |
+| DoH reaproveitada − Do53 | 60 | +2.1 | [-0.4; +4.2] | +2.1 | +14% | 0.0337 | 0.0674 | 0.27 pequeno | -0.36 medio | 38% (21/55) [25%; 51%] |
 
 Δ positivo = o protocolo cifrado custou mais que o Do53. δ de Cliff < 0 = o protocolo cifrado tende a ser mais lento. Para a H-c2, o critério é o IC caber em ±5 ms.
 

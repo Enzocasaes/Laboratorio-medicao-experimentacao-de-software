@@ -20,6 +20,7 @@ import csv
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 COLETA = Path(__file__).resolve().parent.parent / "coleta"
@@ -208,13 +209,41 @@ class TestUnidadeDeInferencia(unittest.TestCase):
         linha = ana.carregar(_csv_temporario([_linha(experimento="E-2")]))[0]
         self.assertTrue(ana.unidade_de_inferencia(linha).startswith("janela:"))
 
-    def test_as_quatro_janelas_do_dia(self):
-        horas = {"01": 0, "07": 1, "13": 2, "19": 3}
+    def test_as_quatro_janelas_do_dia_em_brasilia(self):
+        """R5/V4: as faixas da M10 sao 00-06, 06-12, 12-18 e 18-24 em UTC-3."""
+        horas = {"03": 0, "09": 1, "15": 2, "21": 3}   # UTC = 00, 06, 12, 18 em Brasilia
         for hora, esperado in horas.items():
             with self.subTest(hora=hora):
                 linha = ana.carregar(_csv_temporario(
                     [_linha(ts_utc=f"2026-11-19T{hora}:00:00.000+00:00")]))[0]
                 self.assertEqual(ana.janela_6h(linha), f"2026-11-19#{esperado}")
+
+    def test_madrugada_utc_e_noite_do_dia_anterior_em_brasilia(self):
+        linha = ana.carregar(_csv_temporario(
+            [_linha(ts_utc="2026-11-19T01:00:00.000+00:00")]))[0]
+        self.assertEqual(ana.janela_6h(linha), "2026-11-18#3")
+
+
+class TestUmaRede(unittest.TestCase):
+    """Planejamento 10.2, item 3: cada rede e' uma replica, analisada sozinha."""
+
+    def _linhas(self):
+        return [{"rede_id": "rede-a"}, {"rede_id": "rede-b"}, {"rede_id": "rede-a"}]
+
+    def test_mais_de_uma_rede_sem_escolher_e_recusado(self):
+        with self.assertRaises(SystemExit):
+            ana.uma_rede(self._linhas())
+
+    def test_filtra_a_rede_pedida(self):
+        self.assertEqual(len(ana.uma_rede(self._linhas(), "rede-a")), 2)
+
+    def test_rede_inexistente_e_recusada(self):
+        with self.assertRaises(SystemExit):
+            ana.uma_rede(self._linhas(), "rede-z")
+
+    def test_uma_rede_so_passa_direto(self):
+        linhas = [{"rede_id": "rede-c"}] * 3
+        self.assertEqual(ana.uma_rede(linhas), linhas)
 
 
 class TestCarregar(unittest.TestCase):
@@ -496,6 +525,217 @@ class TestAquecimentoC2(unittest.TestCase):
         resultados = col.aquecer_c2(pares, {}, medir=falha, dormir=dormir,
                                     relogio=relogio)
         self.assertEqual([m.sucesso for m in resultados], [False, False])
+
+
+class _RelogioFalso:
+    """Relogio monotono controlado pelo teste: so' anda quando alguem dorme ou
+    quando uma consulta falsa 'leva' algum tempo."""
+
+    def __init__(self):
+        self.t = 1000.0
+
+    def __call__(self):
+        return self.t
+
+    def dormir(self, segundos):
+        self.t += max(segundos, 0.0)
+
+
+@unittest.skipUnless(TEM_DNSPYTHON, "dnspython ausente")
+class TestCadencia(unittest.TestCase):
+    """Protocolo R8 e conformidade C6: no maximo 1 consulta/s por servico."""
+
+    def test_segunda_consulta_ao_mesmo_servico_espera_o_intervalo(self):
+        relogio = _RelogioFalso()
+        cad = col.Cadencia({"1.1.1.1"}, 1.0, relogio, relogio.dormir)
+        cad.consultar("1.1.1.1", lambda: None)
+        inicio = relogio.t
+        cad.consultar("1.1.1.1", lambda: None)
+        self.assertGreaterEqual(relogio.t - inicio, 1.0)
+
+    def test_servicos_diferentes_nao_esperam_um_pelo_outro(self):
+        relogio = _RelogioFalso()
+        cad = col.Cadencia({"1.1.1.1", "8.8.8.8"}, 1.0, relogio, relogio.dormir)
+        cad.consultar("1.1.1.1", lambda: None)
+        inicio = relogio.t
+        cad.consultar("8.8.8.8", lambda: None)
+        self.assertEqual(relogio.t, inicio)
+
+    def test_servico_nao_controlado_passa_direto(self):
+        """O padrao da rede e' o roteador local, nao um servico de terceiro."""
+        relogio = _RelogioFalso()
+        cad = col.Cadencia({"1.1.1.1"}, 1.0, relogio, relogio.dormir)
+        for _ in range(5):
+            cad.consultar("padrao", lambda: None)
+        self.assertEqual(relogio.t, 1000.0)
+
+    def test_aguardar_o_bloco_espera_o_servico_mais_recente(self):
+        relogio = _RelogioFalso()
+        cad = col.Cadencia({"1.1.1.1", "8.8.8.8"}, 1.0, relogio, relogio.dormir)
+        cad.registrar("1.1.1.1")
+        relogio.dormir(0.4)
+        cad.registrar("8.8.8.8")
+        cad.aguardar({"1.1.1.1", "8.8.8.8", "padrao"})
+        self.assertAlmostEqual(relogio.t, 1001.4)
+
+
+@unittest.skipUnless(TEM_DNSPYTHON, "dnspython ausente")
+class TestBlocos(unittest.TestCase):
+    """Sorteio por bloco (Protocolo R8; conformidade C10)."""
+
+    def _rodada(self):
+        resolvedores = list(md.PUBLICOS) + [md.Resolvedor("padrao", "192.168.0.1")]
+        return col.montar_rodada(resolvedores, ["a.com", "b.com", "c.com"], None,
+                                 "rede", "rod", 10, 10, nome_e2="a.com")
+
+    def test_blocos_do_e1_tem_os_tres_resolvedores_da_mesma_posicao(self):
+        import random
+        blocos = col.ordenar_por_blocos(self._rodada(), random.Random(1))
+        for bloco in blocos:
+            if bloco[0].experimento == "E-1":
+                self.assertEqual({t.posicao for t in bloco}, {bloco[0].posicao})
+                self.assertEqual({t.resolvedor.id for t in bloco},
+                                 {"1.1.1.1", "8.8.8.8", "padrao"})
+
+    def test_blocos_do_e2_tem_as_cinco_condicoes_do_mesmo_resolvedor(self):
+        import random
+        blocos = [b for b in col.ordenar_por_blocos(self._rodada(), random.Random(1))
+                  if b[0].experimento == "E-2"]
+        self.assertEqual(len(blocos), 2)
+        for bloco in blocos:
+            self.assertEqual(len({t.resolvedor.id for t in bloco}), 1)
+            self.assertEqual({(t.protocolo, t.conexao) for t in bloco},
+                             set(col.PROTOCOLOS_E2))
+
+    def test_nada_se_perde_nem_se_repete(self):
+        import random
+        tratamentos = self._rodada()
+        blocos = col.ordenar_por_blocos(tratamentos, random.Random(7))
+        self.assertEqual(sorted(id(t) for b in blocos for t in b),
+                         sorted(id(t) for t in tratamentos))
+
+    def test_ordem_e_sorteada_e_reproduzivel_pela_semente(self):
+        import random
+        ordem = lambda s: [(t.experimento, t.resolvedor.id, t.posicao, t.protocolo,  # noqa: E731
+                            t.conexao) for b in col.ordenar_por_blocos(self._rodada(),
+                                                                       random.Random(s))
+                           for t in b]
+        self.assertEqual(ordem(3), ordem(3))
+        self.assertNotEqual(ordem(3), ordem(4))
+
+    def test_nenhum_resolvedor_e_sempre_o_primeiro_do_bloco(self):
+        import random
+        sorteio = random.Random(11)
+        primeiros = set()
+        for _ in range(30):
+            for bloco in col.ordenar_por_blocos(self._rodada(), sorteio):
+                if bloco[0].experimento == "E-1":
+                    primeiros.add(bloco[0].resolvedor.id)
+        self.assertEqual(primeiros, {"1.1.1.1", "8.8.8.8", "padrao"})
+
+
+@unittest.skipUnless(TEM_DNSPYTHON, "dnspython ausente")
+class TestRodadaComCadencia(unittest.TestCase):
+    """A rodada inteira, sem rede: o medidor e' substituido e o relogio e' falso."""
+
+    def test_pico_por_servico_e_bloco_compacto(self):
+        import random
+        from unittest import mock
+        relogio = _RelogioFalso()
+        envios: list[tuple[str, float]] = []
+
+        def falsa(protocolo):
+            def medir(resolvedor, nome, **_):
+                relogio.t += 0.02                       # a consulta "leva" 20 ms
+                envios.append((resolvedor.id, relogio.t))
+                m = md.Medida(resolvedor=resolvedor.id, protocolo=protocolo,
+                              conexao="unica", nome=nome)
+                m.rcode, m.latencia_ms = "NOERROR", 20.0
+                return m
+            return medir
+
+        resolvedores = list(md.PUBLICOS) + [md.Resolvedor("padrao", "192.168.0.1")]
+        tratamentos = col.montar_rodada(resolvedores, ["a.com", "b.com", "c.com"], None,
+                                        "rede", "rod", 10, 10, nome_e2="a.com")
+        blocos = col.ordenar_por_blocos(tratamentos, random.Random(5))
+        cad = col.Cadencia({"1.1.1.1", "8.8.8.8"}, 1.0, relogio, relogio.dormir)
+        ambiente = mock.Mock(versao_python="", versao_openssl="", versao_dnspython="",
+                             versao_httpx="")
+        with mock.patch.object(col.md, "medir_do53", falsa("Do53")), \
+             mock.patch.object(col.md, "medir_dot", falsa("DoT")), \
+             mock.patch.object(col.md, "medir_doh", falsa("DoH")), \
+             mock.patch.object(col.md, "abrir_tls", lambda r: (object(), 0, 0, "")), \
+             mock.patch.object(col.md, "abrir_doh", lambda: object()), \
+             mock.patch.object(col.md, "fechar", lambda r: None):
+            medidas = col.executar_rodada(blocos, ambiente, "rede", "rod", "",
+                                          {}, {}, cad)
+
+        self.assertEqual(len(medidas), len(tratamentos))
+        self.assertEqual([m.ordem for m in medidas], list(range(1, len(medidas) + 1)))
+        for servico in ("1.1.1.1", "8.8.8.8"):
+            tempos = [t for s, t in envios if s == servico]
+            intervalos = [b - a for a, b in zip(tempos, tempos[1:])]
+            self.assertGreaterEqual(min(intervalos), 1.0 - 1e-9, servico)
+        # os tres tratamentos de cada posicao do E-1 saem em sequencia, sem
+        # outra consulta no meio (bloco compacto, C10)
+        e1 =[(m.posicao, i) for i, m in enumerate(medidas) if m.experimento == "E-1"]
+        for posicao in {p for p, _ in e1}:
+            indices = [i for p, i in e1 if p == posicao]
+            self.assertEqual(max(indices) - min(indices), 2, posicao)
+
+
+@unittest.skipUnless(TEM_DNSPYTHON, "dnspython ausente")
+class TestRegistroDoH(unittest.TestCase):
+    """V5 e C12: o DoH registra versoes e handshakes, sem tocar na rede."""
+
+    class _Fluxo:
+        def get_extra_info(self, chave):
+            if chave == "ssl_object":
+                return type("S", (), {"version": lambda self: "TLSv1.3"})()
+            return None
+
+    def _resposta(self):
+        return type("R", (), {"http_version": "HTTP/2",
+                              "extensions": {"network_stream": self._Fluxo()}})()
+
+    def test_conexao_nova_tem_versoes_e_handshakes(self):
+        registro = md.RegistroDoH()
+        requisicao = type("Q", (), {"extensions": {}})()
+        registro.ao_pedir(requisicao)
+        trace = requisicao.extensions["trace"]
+        with unittest.mock.patch.object(md.time, "perf_counter",
+                                        side_effect=[1.000, 1.030, 1.030, 1.075]):
+            for evento in ("connection.connect_tcp.started", "connection.connect_tcp.complete",
+                           "connection.start_tls.started", "connection.start_tls.complete"):
+                trace(evento, {})
+        registro.ao_receber(self._resposta())
+        self.assertEqual((registro.http_versao, registro.tls_versao), ("HTTP/2", "TLSv1.3"))
+        self.assertAlmostEqual(registro.t_tcp_ms, 30.0)
+        self.assertAlmostEqual(registro.t_tls_ms, 45.0)
+
+    def test_conexao_reaproveitada_nao_tem_handshake(self):
+        registro = md.RegistroDoH()
+        registro.eventos = {"connection.connect_tcp.started": 1.0,
+                            "connection.connect_tcp.complete": 1.1}
+        registro.ao_pedir(type("Q", (), {"extensions": {}})())   # nova requisicao zera
+        registro.ao_receber(self._resposta())
+        self.assertIsNone(registro.t_tcp_ms)
+        self.assertIsNone(registro.t_tls_ms)
+        self.assertEqual(registro.http_versao, "HTTP/2")
+
+    def test_cliente_doh_carrega_o_registro(self):
+        cliente = md.abrir_doh()
+        try:
+            self.assertIsInstance(cliente.lab05_registro, md.RegistroDoH)
+        finally:
+            md.fechar(cliente)
+
+
+@unittest.skipUnless(TEM_DNSPYTHON, "dnspython ausente")
+class TestPadroesDoColetor(unittest.TestCase):
+    def test_nomes_c1_e_c2_valem_10_por_padrao(self):
+        """V2: o padrao antigo (2) coletava 5 vezes menos que a D3."""
+        self.assertEqual((col.NOMES_C1_PADRAO, col.NOMES_C2_PADRAO), (10, 10))
 
 
 @unittest.skipUnless(TEM_DNSPYTHON, "precisa do dnspython")

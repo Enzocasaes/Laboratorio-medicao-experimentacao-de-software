@@ -67,14 +67,14 @@ Vazio **esperado** é o que o dicionário prevê para aquela linha (por exemplo,
 
 | Coluna | Lote | Vazios | Esperados | Inesperados | Por que fica vazio |
 | --- | --- | --- | --- | --- | --- |
-| `t_tcp_ms` | piloto | 272 de 280 | 272 | 0 | so' DoT com conexao nova; o DoH nao separa os tempos |
-| `t_tcp_ms` | provisoria | 1380 de 1500 | 1380 | 0 | so' DoT com conexao nova; o DoH nao separa os tempos |
-| `t_tls_ms` | piloto | 272 de 280 | 272 | 0 | so' DoT com conexao nova; o DoH nao separa os tempos |
-| `t_tls_ms` | provisoria | 1380 de 1500 | 1380 | 0 | so' DoT com conexao nova; o DoH nao separa os tempos |
-| `tls_versao` | piloto | 272 de 280 | 272 | 0 | so' DoT com conexao nova |
-| `tls_versao` | provisoria | 1380 de 1500 | 1380 | 0 | so' DoT com conexao nova |
-| `http_versao` | piloto | 280 de 280 | 280 | 0 | nunca gravada (V5) |
-| `http_versao` | provisoria | 1500 de 1500 | 1500 | 0 | nunca gravada (V5) |
+| `t_tcp_ms` | piloto | 272 de 280 | 272 | 0 | so' conexao nova; no DoH, so' a partir da correcao V5 |
+| `t_tcp_ms` | provisoria | 1380 de 1500 | 1380 | 0 | so' conexao nova; no DoH, so' a partir da correcao V5 |
+| `t_tls_ms` | piloto | 272 de 280 | 272 | 0 | so' conexao nova; no DoH, so' a partir da correcao V5 |
+| `t_tls_ms` | provisoria | 1380 de 1500 | 1380 | 0 | so' conexao nova; no DoH, so' a partir da correcao V5 |
+| `tls_versao` | piloto | 272 de 280 | 272 | 0 | DoT com conexao nova; no DoH, so' a partir da correcao V5 |
+| `tls_versao` | provisoria | 1380 de 1500 | 1380 | 0 | DoT com conexao nova; no DoH, so' a partir da correcao V5 |
+| `http_versao` | piloto | 280 de 280 | 280 | 0 | so' DoH, a partir da correcao V5 |
+| `http_versao` | provisoria | 1500 de 1500 | 1500 | 0 | so' DoH, a partir da correcao V5 |
 | `erro` | piloto | 280 de 280 | 280 | 0 | vazio = sem erro de transporte |
 | `erro` | provisoria | 1500 de 1500 | 1500 | 0 | vazio = sem erro de transporte |
 | `usou_tcp` | piloto | 32 de 280 | 32 | 0 | so' Do53 |

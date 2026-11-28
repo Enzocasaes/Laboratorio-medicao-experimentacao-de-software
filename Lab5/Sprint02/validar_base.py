@@ -215,10 +215,10 @@ SEMPRE_PREENCHIDAS = (
     "linha_origem")
 # Por que um vazio e' esperado (aparece no relatorio de valores ausentes).
 MOTIVO_DO_VAZIO = {
-    "t_tcp_ms": "so' DoT com conexao nova; o DoH nao separa os tempos",
-    "t_tls_ms": "so' DoT com conexao nova; o DoH nao separa os tempos",
-    "tls_versao": "so' DoT com conexao nova",
-    "http_versao": "nunca gravada (V5)",
+    "t_tcp_ms": "so' conexao nova; no DoH, so' a partir da correcao V5",
+    "t_tls_ms": "so' conexao nova; no DoH, so' a partir da correcao V5",
+    "tls_versao": "DoT com conexao nova; no DoH, so' a partir da correcao V5",
+    "http_versao": "so' DoH, a partir da correcao V5",
     "rcode": "vazio quando ha' erro de transporte",
     "erro": "vazio = sem erro de transporte",
     "usou_tcp": "so' Do53",
@@ -300,6 +300,11 @@ def preenchimento(coluna: str, linha: dict) -> str:
     if coluna in ("t_tcp_ms", "t_tls_ms", "tls_versao"):
         if protocolo == "DoT" and conexao == "nova":
             return "livre" if falhou else "esperado"
+        # DoH: o coletor so' passou a gravar versao TLS e handshakes depois da
+        # correcao V5; lotes anteriores tem o campo vazio. Fica livre, e nao
+        # esperado, para o bruto antigo continuar valido sem aviso novo.
+        if protocolo == "DoH" and (coluna == "tls_versao" or conexao == "nova"):
+            return "livre"
         return "vazio"
     if coluna == "http_versao":
         return "livre" if protocolo == "DoH" else "vazio"

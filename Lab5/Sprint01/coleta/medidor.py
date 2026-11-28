@@ -205,13 +205,73 @@ def abrir_tls(resolvedor: Resolvedor,
     return seguro, t_tcp, t_tls, versao
 
 
+class RegistroDoH:
+    """O que o cliente HTTP negociou na ultima requisicao DoH (V5, C12).
+
+    O `dns.query.https` devolve so' a mensagem DNS, e a resposta HTTP fica
+    escondida dentro dele. Os ganchos do cliente (`event_hooks`) e o `trace`
+    do httpcore sao a unica forma de ver, sem reimplementar o DoH, a versao
+    HTTP e TLS negociadas e os tempos dos handshakes TCP e TLS. Com isso o
+    custo do DoH com conexao nova passa a ser decomposto como o do DoT.
+
+    Os eventos sao zerados a cada requisicao: numa conexao reaproveitada nao
+    ha `connect_tcp` nem `start_tls`, e os tempos ficam vazios, como no DoT.
+    """
+
+    def __init__(self) -> None:
+        self.eventos: dict[str, float] = {}
+        self.http_versao = ""
+        self.tls_versao = ""
+
+    def zerar(self) -> None:
+        self.eventos = {}
+        self.http_versao = ""
+        self.tls_versao = ""
+
+    # -- ganchos do httpx
+    def _trace(self, nome: str, _info: dict) -> None:
+        self.eventos.setdefault(nome, time.perf_counter())
+
+    def ao_pedir(self, requisicao: Any) -> None:
+        self.zerar()
+        requisicao.extensions["trace"] = self._trace
+
+    def ao_receber(self, resposta: Any) -> None:
+        self.http_versao = getattr(resposta, "http_version", "") or ""
+        fluxo = resposta.extensions.get("network_stream")
+        objeto = fluxo.get_extra_info("ssl_object") if fluxo is not None else None
+        self.tls_versao = (objeto.version() or "") if objeto is not None else ""
+
+    # -- leitura
+    def _intervalo(self, etapa: str) -> float | None:
+        inicio = self.eventos.get(f"connection.{etapa}.started")
+        fim = self.eventos.get(f"connection.{etapa}.complete")
+        if inicio is None or fim is None:
+            return None
+        return (fim - inicio) * 1000.0
+
+    @property
+    def t_tcp_ms(self) -> float | None:
+        return self._intervalo("connect_tcp")
+
+    @property
+    def t_tls_ms(self) -> float | None:
+        return self._intervalo("start_tls")
+
+
 def abrir_doh() -> Any:
-    """Cliente HTTP/2 para o DoH.
+    """Cliente HTTP/2 para o DoH, com o registro da negociacao (`RegistroDoH`).
 
     O `httpcore` liga `TCP_NODELAY` por conta propria (conferido em
     `validar_instrumentacao.py`), entao aqui nao ha o que corrigir.
+    O registro fica em `cliente.lab05_registro`.
     """
-    return httpx.Client(http2=True, timeout=TIMEOUT_S)
+    registro = RegistroDoH()
+    cliente = httpx.Client(http2=True, timeout=TIMEOUT_S,
+                           event_hooks={"request": [registro.ao_pedir],
+                                        "response": [registro.ao_receber]})
+    cliente.lab05_registro = registro
+    return cliente
 
 
 def fechar(recurso: Any) -> None:
@@ -336,10 +396,21 @@ def medir_doh(resolvedor: Resolvedor, nome: str, cliente: Any | None = None,
         if not reaproveitado:
             proprio = abrir_doh()
             cliente = proprio
+        registro = getattr(cliente, "lab05_registro", None)
+        if registro is not None:
+            registro.zerar()
         resposta = dns.query.https(pergunta, resolvedor.doh_url,
                                    timeout=timeout, session=cliente)
         medida.latencia_ms = _ms(inicio)
         _preencher(medida, resposta)
+        if registro is not None:
+            # versoes em toda medida DoH; handshakes so' existem na conexao
+            # nova (na reaproveitada o registro fica sem esses eventos)
+            medida.http_versao = registro.http_versao
+            medida.tls_versao = registro.tls_versao
+            if not reaproveitado:
+                medida.t_tcp_ms = registro.t_tcp_ms
+                medida.t_tls_ms = registro.t_tls_ms
     except Exception as excecao:  # noqa: BLE001
         medida.latencia_ms = _ms(inicio)
         _falha(medida, excecao)

@@ -42,8 +42,10 @@ import csv
 import gzip
 import sys
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+FUSO_BRASILIA = timezone(timedelta(hours=-3))
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -56,6 +58,25 @@ ALFA = 0.05
 
 
 # ------------------------------------------------------------ leitura
+
+
+def uma_rede(linhas: list[dict], rede: str | None = None) -> list[dict]:
+    """As linhas de **uma** rede: a analise e' por rede (Planejamento 10.2, item 3).
+
+    Cada rede e' uma replica do experimento. Juntar redes misturaria, sob a
+    mesma unidade de inferencia (o nome), Δ de redes diferentes, e o teste
+    deixaria de responder "a direcao se repete entre as redes?". Com mais de
+    uma rede na base e sem `rede`, recusa em vez de juntar em silencio.
+    """
+    redes = sorted({l["rede_id"] for l in linhas})
+    if rede is not None:
+        if rede not in redes:
+            raise SystemExit(f"--rede {rede}: a base tem {', '.join(redes) or 'nenhuma'}")
+        return [l for l in linhas if l["rede_id"] == rede]
+    if len(redes) > 1:
+        raise SystemExit(f"a base tem {len(redes)} redes ({', '.join(redes)}); a analise e' "
+                         f"por rede (Planejamento 10.2): passe --rede")
+    return linhas
 
 
 def carregar(caminho: Path, lote: str | None = None) -> list[dict]:
@@ -105,10 +126,13 @@ def tratamento(linha: dict) -> tuple[str, ...]:
 def janela_6h(linha: dict) -> str:
     """A unidade de inferencia de C1, C2 e E-2 (secao 10.2).
 
-    As quatro faixas de M10 em cada dia. Usa UTC: o carimbo ja' esta' em UTC,
-    e converter para Brasilia so' na apresentacao evita erro de fuso aqui.
+    As quatro faixas de M10 em cada dia, **no horario de Brasilia**
+    (Protocolo R5, divergencia V4): 00-06, 06-12, 12-18 e 18-24. Cortar em UTC
+    dava 21-03, 03-09, 09-15 e 15-21 em Brasilia, misturando madrugada com
+    noite. O fuso e' fixo em UTC-3 (sem horario de verao desde 2019); o
+    carimbo continua gravado em UTC, e so' o corte da janela muda.
     """
-    momento = datetime.fromisoformat(linha["ts_utc"])
+    momento = datetime.fromisoformat(linha["ts_utc"]).astimezone(FUSO_BRASILIA)
     return f"{momento.date().isoformat()}#{momento.hour // 6}"
 
 
@@ -491,12 +515,15 @@ def main() -> None:
     analisador.add_argument("--replicas", type=int, default=REPLICAS_BOOTSTRAP)
     analisador.add_argument("--lote", default=None,
                             help="na base consolidada: piloto, provisoria ou definitiva")
+    analisador.add_argument("--rede", default=None,
+                            help="analisa so' esta rede (obrigatorio com mais de uma; 10.2)")
     argumentos = analisador.parse_args()
 
     try:
         linhas = carregar(argumentos.csv, argumentos.lote)
     except ValueError as erro:
         analisador.error(str(erro))
+    linhas = uma_rede(linhas, argumentos.rede)
     texto = "\n".join(relatorio(linhas, argumentos.replicas)) + "\n"
     if argumentos.md:
         argumentos.md.parent.mkdir(parents=True, exist_ok=True)
