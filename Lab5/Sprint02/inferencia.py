@@ -400,6 +400,7 @@ def executar(linhas: list[dict], replicas: int = ana.REPLICAS_BOOTSTRAP) -> dict
         "e2_confirmatorio": e2_confirmatorio, "e2_exploratorio": e2_exploratorio,
         "sensibilidade": sensibilidade, "vereditos": vereditos,
         "consultas": len(linhas), "rodadas": len({l["rodada_id"] for l in linhas}),
+        "rede": ", ".join(sorted({l["rede_id"] for l in linhas})),
         "replicas": replicas,
     }
 
@@ -442,9 +443,10 @@ def _vitoria(r: dict) -> str:
 
 def linha_comparacao(nome: str, r: dict | None) -> str:
     if r is None:
-        return f"| {nome} | 0 | — | — | — | — | — | — | — | — | — |"
+        return f"| {nome} | 0 | — | — | — | — | — | — | — | — | — | — |"
     w = r["wilcoxon"]
     return (f"| {nome} | {r['unidades']} | {_f(r['delta_ms'])} | {_ic(r['ic95'])} "
+            f"| {_f(r.get('mediana_das_medianas_ms'))} "
             f"| {_f(100 * r['delta_relativo'], 0) + '%' if r['delta_relativo'] is not None else '—'} "
             f"| {_p(w.p_valor) if w else '—'} | {_p(r.get('p_holm'))} "
             f"| {_f(r['r'], 2, False)} {r['r_rotulo'] or ''} "
@@ -452,8 +454,8 @@ def linha_comparacao(nome: str, r: dict | None) -> str:
 
 
 CABECALHO = [
-    "| Comparação | Unid. | Δ mediano (ms) | IC 95% | Δ relativo | p (Wilcoxon) | p (Holm) | r | δ de Cliff | Vitórias [IC 95%] |",
-    "|---|---|---|---|---|---|---|---|---|---|",
+    "| Comparação | Unid. | Δ mediano (ms) | IC 95% | Δ na unidade (ms) | Δ relativo | p (Wilcoxon) | p (Holm) | r | δ de Cliff | Vitórias [IC 95%] |",
+    "|---|---|---|---|---|---|---|---|---|---|---|",
 ]
 
 
@@ -462,15 +464,24 @@ def relatorio(res: dict) -> list[str]:
         "# Lab05 — Testes de hipótese e tamanho do efeito (Sprint 02)",
         "",
         "> Gerado por `python Sprint02/inferencia.py` (issue #136). **Não editar à mão.**",
-        f"> Base validada, lote `{LOTE}` (decisão D13): {res['consultas']} consultas, "
-        f"{res['rodadas']} rodadas, rede-c. Bootstrap por conglomerado com "
+        f"> Base validada, lote `{res.get('lote', LOTE)}`"
+        f"{' (decisão D13)' if res.get('lote', LOTE) == 'provisoria' else ''}: "
+        f"{res['consultas']} consultas, "
+        f"{res['rodadas']} rodadas, {res['rede']}. Bootstrap por conglomerado com "
         f"{res['replicas']} réplicas, semente {ana.SEMENTE_BOOTSTRAP}.",
         "",
         "Como ler as colunas: **Δ** = latência do primeiro tratamento − a do segundo, "
-        "pareada no bloco (rodada × nome). **Δ relativo** = Δ ÷ mediana do segundo. "
-        "**r** = |Z|/√n do Wilcoxon (Cohen: 0,1 / 0,3 / 0,5). **δ de Cliff** sobre as "
-        "medianas por unidade, > 0 quando o primeiro tende a ser mais rápido "
-        "(Romano: 0,147 / 0,33 / 0,474). **Vitórias** = blocos em que o primeiro foi "
+        "pareada no bloco (rodada × nome); **Δ mediano** é a mediana de todos os Δ "
+        "pareados, e o IC 95% é o do bootstrap por conglomerado sobre essa mesma "
+        "estatística. **Δ na unidade** = mediana das medianas de Δ por unidade de "
+        "inferência — é a grandeza que o Wilcoxon testa (Protocolo, 3.1); as duas "
+        "diferem quando as unidades têm dispersões diferentes. "
+        "**Δ relativo** = Δ ÷ mediana do segundo. "
+        "**r** = |Z|/√n do Wilcoxon (Cohen: 0,1 / 0,3 / 0,5) — é o tamanho de efeito "
+        "**pareado**, o principal. **δ de Cliff** sobre as medianas por unidade, > 0 "
+        "quando o primeiro tende a ser mais rápido (Romano: 0,147 / 0,33 / 0,474); como "
+        "compara as duas distribuições sem o pareamento, é complementar ao r e não o "
+        "substitui. **Vitórias** = blocos em que o primeiro foi "
         f"mais rápido por mais de {ana.EPSILON_EMPATE_MS:.0f} ms, entre os decididos, "
         "com IC por bootstrap por conglomerado (M5).",
         "",
@@ -591,10 +602,13 @@ def main() -> None:
     p.add_argument("--lote", default=LOTE)
     p.add_argument("--replicas", type=int, default=ana.REPLICAS_BOOTSTRAP)
     p.add_argument("--saida", type=Path, default=SAIDA)
+    p.add_argument("--rede", default=None,
+                   help="analisa so' esta rede (obrigatorio com mais de uma; Planejamento 10.2)")
     a = p.parse_args()
 
-    linhas = ana.carregar(a.base, a.lote)
+    linhas = ana.uma_rede(ana.carregar(a.base, a.lote), a.rede)
     res = executar(linhas, a.replicas)
+    res["lote"] = a.lote
     a.saida.mkdir(parents=True, exist_ok=True)
     md = a.saida / "testes_hipotese.md"
     md.write_text("\n".join(relatorio(res)) + "\n", encoding="utf-8")

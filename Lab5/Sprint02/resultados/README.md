@@ -27,7 +27,7 @@ que vem abaixo vale **para essa rede, naqueles 10 minutos**.
 
 | Pergunta | Resposta | Força da evidência |
 | --- | --- | --- |
-| **Q1** — o 1.1.1.1 é mais rápido que o 8.8.8.8 em Do53? | Sim, por **2,0 ms** na mediana (IC 95% [−3,1; −1,2]), em 12 de 15 domínios. **Mas a diferença é do tamanho da diferença de RTT**, e some quando se desconta a distância (S2). | H-a **sustentada** no teste primário; **frágil** na sensibilidade |
+| **Q1** — o 1.1.1.1 é mais rápido que o 8.8.8.8 em Do53? | Sim, por **2,0 ms** na mediana (IC 95% [−3,1; −1,2]; 1,8 ms na mediana por domínio), em 12 de 15 domínios. **Mas a diferença é do tamanho da diferença de RTT**, e deixa de ser distinguível de zero quando se desconta a distância (S2). | H-a **sustentada** no teste primário; **frágil** na sensibilidade |
 | **Q1** — e contra o resolvedor padrão? | O padrão (o roteador, que encaminha e guarda cache) é **10,4 ms mais rápido** que o 1.1.1.1 (IC [+9,3; +11,4]) | Forte nesta rede, mas é "cache local × acesso direto", não um resolvedor contra outro |
 | **Q2** — e com cache controlado? | Não respondida: sem a zona do grupo (D1) não houve C1 nem C2 | — |
 | **Q3** — quanto custam DoT e DoH? | Com **conexão nova**, +48 a +57 ms no 1.1.1.1 e +107 a +114 ms no 8.8.8.8. Com **conexão reaproveitada**, entre −1,3 e +2,1 ms, dentro da margem de ±5 ms | **Exploratória**: a unidade pré-registrada (janela de 6 h) só tem 1 valor |
@@ -98,11 +98,17 @@ ganhou, e o cache de `gnu.org` (TTL 300 s) não estava sempre quente no PoP do
 
 **O que isso diz.**
 
-- **S2 é o achado mais importante da sprint.** O RTT até o 1.1.1.1 ficou 2 ms
-  abaixo do RTT até o 8.8.8.8 (30,0 × 32,0 ms), exatamente o Δ observado.
-  Descontado o RTT, o tempo de servidor dos dois é indistinguível (Δ −0,7 ms,
-  r = 0,03). A vantagem do 1.1.1.1 **nesta rede** vem do caminho de rede até
-  o ponto de presença, e não de um servidor mais rápido.
+- **S2 levanta uma explicação alternativa, mas não a confirma.** O RTT até o
+  1.1.1.1 ficou 2 ms abaixo do RTT até o 8.8.8.8 (30,0 × 32,0 ms), o mesmo
+  tamanho do Δ observado. Descontado o RTT, o Δ deixa de ser distinguível de
+  zero (−0,7 ms, IC [−2,0; +2,2], r = 0,03). Isso **não prova** que a
+  vantagem é de rede: o RTT é **uma** medida TCP por rodada, e a diferença
+  de RTT entre os dois oscila de −12 a +8 ms no IQR (`descritiva.md`, 5.1).
+  Subtrair uma covariável tão ruidosa soma o ruído dela ao Δ, e o teste
+  perde poder — o IC ajustado é quase o dobro do original e ainda contém o
+  −2,0 ms. A leitura correta é que **esta coleta não separa** distância de
+  tempo de servidor. A coleta definitiva separa melhor: mais nomes (180) e
+  mais rodadas.
 - **S1 mostra o autoaquecimento.** Com uma rodada a cada 10 s, 81% das
   consultas do E-1 chegaram enquanto a resposta da consulta anterior do
   próprio grupo ainda estava no cache. Sem elas sobram 168 consultas, o IC
@@ -118,8 +124,9 @@ ganhou, e o cache de `gnu.org` (TTL 300 s) não estava sempre quente no PoP do
   deve ser lido.
 
 **Leitura honesta da H-a:** sustentada pelo critério pré-registrado, mas por
-uma diferença de 2 ms explicada pela distância de rede. Ela depende da rede de
-coleta e da rota até o PoP, não do resolvedor em si.
+uma diferença de 2 ms que não resiste a S1 nem a S2 e que tem o tamanho da
+diferença de RTT. Não se pode atribuí-la ao resolvedor nem à rede: os dados
+não separam as duas explicações.
 
 ---
 
@@ -186,18 +193,36 @@ resposta em cache e precisou encaminhar.
 | **Conclusão** | E-2 com a rodada como unidade (desvio de 10.2); rodadas a 10 s não são independentes | IC e p do E-2 otimistas; marcados como exploratórios e fora dos vereditos |
 | **Conclusão** | Sensibilidades sem correção entre cenários | Lidas como robustez da direção, não como testes novos |
 | **Interna** | Autoaquecimento: 81% das consultas do E-1 encontraram o próprio cache do grupo (S1) | Superestima o acerto de cache, e a H-a depende dele |
-| **Interna** | A vantagem coincide com a diferença de RTT (S2) | A diferença não pode ser atribuída ao software do resolvedor |
+| **Interna** | A vantagem coincide com a diferença de RTT (S2) | A diferença não pode ser atribuída ao software do resolvedor, nem, com esta coleta, à rede |
 | **Interna** | Padrão = roteador que encaminha para os públicos (rede classe (b)) | "Padrão × público" é "cache local × acesso direto" |
 | **Construto** | S1 usa o TTL da consulta anterior no lugar do TTL autoritativo, que só existe com a zona (D1) | O critério de autoaquecimento é aproximado |
 | **Construto** | Latência medida no cliente inclui o processamento do Python | Faz parte do custo do protocolo, declarado na 10.7 |
 | **Externa** | Uma rede, Wi-Fi, 10 minutos de uma tarde, 15 domínios de piloto | Nada se generaliza para outras redes, horários ou para o Brasil |
+| **Conclusão** | Análise feita por quem coletou (D14), sem revisão independente | Mitigada pelo pré-registro e pelos scripts; S1 e S2, que derrubam a H-a, são citadas com o mesmo destaque |
+| **Interna** | O coletor foi corrigido depois deste lote (R8, V5): os dados carregam a cadência, a ordem e o registro do DoH antigos | Uma coleta futura seria outro lote e não poderia ser somada a este |
+| **Construto** | O "padrão" é o roteador doméstico, não o resolvedor do provedor (R6-b) | Nenhum resultado do padrão se aplica a resolvedores de provedor |
+| **Externa** | Interação entre o local e o tratamento: o Δ depende da rota entre o provedor e os PoPs | O sinal do Δ pode inverter em outra rede; só uma coleta em várias redes resolveria isso |
+
+**Limitações dos resultados finais da S02** (não houve coleta definitiva, D14; detalhe em
+[`AmeacasAValidade.md`](../../Docs/AmeacasAValidade.md), seções 7 e 8): uma
+única rede, durante 10 minutos, com 15 domínios; sem cache controlado (Q2 e H-b sem resposta); E-2 com um único
+nome; "padrão" igual a encaminhador doméstico; um executor; só IPv4,
+registros A, Wi-Fi e um cliente; só desempenho e falha. Na prática, o estudo
+deve ser lido como **estudo aleatorizado de um único local**: a Q3 (custo de
+abrir conexão cifrada) é o resultado mais robusto; a vantagem do 1.1.1.1 na
+Q1 é pequena e não separável da rota e do cache; a Q4 não distingue os
+resolvedores. O texto pronto para o relatório final está na seção 9 daquele
+documento.
 
 ---
 
 ## 7. O que **não** é possível afirmar
 
-- Que o 1.1.1.1 é "o resolvedor mais rápido": com o RTT descontado ele empata
-  com o 8.8.8.8, e o padrão desta rede foi mais rápido que os dois.
+- Que o 1.1.1.1 é "o resolvedor mais rápido": com o RTT descontado a
+  diferença para o 8.8.8.8 deixa de ser distinguível, e o padrão desta rede
+  foi mais rápido que os dois.
+- Que a vantagem do 1.1.1.1 vem da rede: S2 é compatível com isso, mas não
+  o demonstra (ver seção 3).
 - Que os números valem em outra rede, outro horário ou outro dia. Q4 por faixa
   horária e a comparação entre redes ficaram sem dados (D13).
 - Qualquer coisa sobre ausência de cache ou cache quente controlados (Q2,

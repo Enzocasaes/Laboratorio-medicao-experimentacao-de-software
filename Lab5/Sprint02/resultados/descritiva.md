@@ -10,21 +10,21 @@ Complementa a seção 1 de [`analise_rede-c.md`](analise_rede-c.md), que já tra
 
 O plano de análise pede a média **ao lado** da mediana, não no lugar dela. A razão média ÷ mediana e a assimetria dizem o quanto uma substituiria a outra.
 
-| Exp. | Resolvedor | Protocolo | Conexão | n | Média | DP | Mediana | Média/med. | Assim. | Curtose | Máx. |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| E-1 | 1.1.1.1 | Do53 | unica | 300 | 26.3 | 42.5 | 14.3 | 1.83 | 3.81 | 14.5 | 282.5 |
-| E-1 | 8.8.8.8 | Do53 | unica | 300 | 31.1 | 47.0 | 16.5 | 1.89 | 4.44 | 26.4 | 448.4 |
-| E-1 | padrão | Do53 | unica | 300 | 9.2 | 19.6 | 3.4 | 2.74 | 5.95 | 39.4 | 159.9 |
-| E-2 | 1.1.1.1 | Do53 | unica | 60 | 14.9 | 2.7 | 14.2 | 1.05 | 0.79 | 0.1 | 22.8 |
-| E-2 | 1.1.1.1 | DoH | nova | 60 | 66.8 | 14.8 | 64.1 | 1.04 | 1.04 | 1.2 | 110.9 |
-| E-2 | 1.1.1.1 | DoH | reaproveitada | 60 | 15.2 | 2.2 | 14.7 | 1.03 | 0.81 | -0.4 | 20.5 |
-| E-2 | 1.1.1.1 | DoT | nova | 60 | 87.3 | 109.8 | 70.9 | 1.23 | 7.32 | 52.7 | 915.4 |
-| E-2 | 1.1.1.1 | DoT | reaproveitada | 60 | 14.3 | 2.6 | 13.9 | 1.03 | 0.93 | 0.6 | 22.1 |
-| E-2 | 8.8.8.8 | Do53 | unica | 60 | 23.8 | 25.6 | 15.0 | 1.59 | 2.96 | 8.5 | 131.5 |
-| E-2 | 8.8.8.8 | DoH | nova | 60 | 132.2 | 31.2 | 122.4 | 1.08 | 1.10 | 0.3 | 225.5 |
-| E-2 | 8.8.8.8 | DoH | reaproveitada | 60 | 28.4 | 27.8 | 17.3 | 1.64 | 2.98 | 10.8 | 173.4 |
-| E-2 | 8.8.8.8 | DoT | nova | 60 | 144.2 | 32.8 | 131.1 | 1.10 | 1.22 | 0.4 | 228.1 |
-| E-2 | 8.8.8.8 | DoT | reaproveitada | 60 | 19.5 | 13.8 | 14.7 | 1.33 | 2.66 | 6.0 | 71.1 |
+| Exp. | Resolvedor | Protocolo | Conexão | n | Média | DP | Mediana | Média/med. | Assim. | Curtose | Mín. | Máx. |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| E-1 | 1.1.1.1 | Do53 | unica | 300 | 26.3 | 42.5 | 14.3 | 1.83 | 3.81 | 14.5 | 10.9 | 282.5 |
+| E-1 | 8.8.8.8 | Do53 | unica | 300 | 31.1 | 47.0 | 16.5 | 1.89 | 4.44 | 26.4 | 10.6 | 448.4 |
+| E-1 | padrão | Do53 | unica | 300 | 9.2 | 19.6 | 3.4 | 2.74 | 5.95 | 39.4 | 1.7 | 159.9 |
+| E-2 | 1.1.1.1 | Do53 | unica | 60 | 14.9 | 2.7 | 14.2 | 1.05 | 0.79 | 0.1 | 11.1 | 22.8 |
+| E-2 | 1.1.1.1 | DoH | nova | 60 | 66.8 | 14.8 | 64.1 | 1.04 | 1.04 | 1.2 | 42.4 | 110.9 |
+| E-2 | 1.1.1.1 | DoH | reaproveitada | 60 | 15.2 | 2.2 | 14.7 | 1.03 | 0.81 | -0.4 | 12.0 | 20.5 |
+| E-2 | 1.1.1.1 | DoT | nova | 60 | 87.3 | 109.8 | 70.9 | 1.23 | 7.32 | 52.7 | 46.9 | 915.4 |
+| E-2 | 1.1.1.1 | DoT | reaproveitada | 60 | 14.3 | 2.6 | 13.9 | 1.03 | 0.93 | 0.6 | 10.6 | 22.1 |
+| E-2 | 8.8.8.8 | Do53 | unica | 60 | 23.8 | 25.6 | 15.0 | 1.59 | 2.96 | 8.5 | 11.0 | 131.5 |
+| E-2 | 8.8.8.8 | DoH | nova | 60 | 132.2 | 31.2 | 122.4 | 1.08 | 1.10 | 0.3 | 86.4 | 225.5 |
+| E-2 | 8.8.8.8 | DoH | reaproveitada | 60 | 28.4 | 27.8 | 17.3 | 1.64 | 2.98 | 10.8 | 12.6 | 173.4 |
+| E-2 | 8.8.8.8 | DoT | nova | 60 | 144.2 | 32.8 | 131.1 | 1.10 | 1.22 | 0.4 | 104.5 | 228.1 |
+| E-2 | 8.8.8.8 | DoT | reaproveitada | 60 | 19.5 | 13.8 | 14.7 | 1.33 | 2.66 | 6.0 | 10.3 | 71.1 |
 
 **A média não descreve a consulta típica.** No E-1 ela é de 1.83 a 2.74 vezes a mediana — no padrão, 9.2 ms contra 3.4 ms. Quem reportasse só a média diria que uma consulta DNS nesta rede custa 9 ms, quando metade delas custou menos de 3.4 ms. O desvio-padrão tem o mesmo problema: nos três resolvedores ele é maior que a própria mediana.
 
@@ -32,15 +32,15 @@ O plano de análise pede a média **ao lado** da mediana, não no lugar dela. A 
 
 Assimetria positiva é cauda para a direita; curtose em excesso acima de 0 é cauda mais pesada que a da normal. Latência tem piso (o tempo mínimo de ida e volta) e não tem teto, então é esse o formato esperado — e é o que os números confirmam.
 
-| Resolvedor | n | p50 | p75 | p90 | p95 | p99 | Máx. | p99/p50 |
-|---|---|---|---|---|---|---|---|---|
-| 1.1.1.1 | 300 | 14.3 | 17.1 | 21.6 | 144.8 | 195.1 | 282.5 | 13.6 |
-| 8.8.8.8 | 300 | 16.5 | 20.1 | 66.6 | 133.8 | 209.9 | 448.4 | 12.8 |
-| padrão | 300 | 3.4 | 6.4 | 20.6 | 25.1 | 130.7 | 159.9 | 38.9 |
+| Resolvedor | n | Mín. | p50 | p75 | p90 | p95 | p99 | Máx. | p99/p50 |
+|---|---|---|---|---|---|---|---|---|---|
+| 1.1.1.1 | 300 | 10.9 | 14.3 | 17.1 | 21.6 | 144.8 | 195.1 | 282.5 | 13.6 |
+| 8.8.8.8 | 300 | 10.6 | 16.5 | 20.1 | 66.6 | 133.8 | 209.9 | 448.4 | 12.8 |
+| padrão | 300 | 1.7 | 3.4 | 6.4 | 20.6 | 25.1 | 130.7 | 159.9 | 38.9 |
 
 Latências do E-1, em ms. Entre o p50 e o p75 o 1.1.1.1 varia 2.8 ms; entre o p90 e o p95, 123.2 ms. **A cauda não é um detalhe da distribuição: ela é a distribuição**, a partir do p90. São as consultas em que a resposta não estava em cache e o resolvedor teve de percorrer a hierarquia do DNS.
 
-É isto que sustenta, com os dados desta coleta, as três escolhas que o desenho fez antes de medir: mediana como estatística principal, testes de postos em vez de teste t, e IQR ÷ mediana em vez de coeficiente de variação (DesenhoMetodologico, 5.2).
+É isto que sustenta, com os dados desta coleta, as três escolhas que o desenho fez antes de medir: mediana como estatística principal, testes de postos em vez de teste t, e IQR ÷ mediana em vez de coeficiente de variação (PlanejamentoEPesquisa, 7.4 e 10.1).
 
 ## 3. Por nome (E-1)
 
@@ -85,7 +85,7 @@ Medianas em ms, conexão nova.
 
 **O custo extra do 8.8.8.8 não é distância.** No DoT, o handshake TCP — que é uma ida e volta de rede — custa 29.0 ms no 1.1.1.1 e 31.1 ms no 8.8.8.8, praticamente o mesmo. Já o handshake TLS custa 17.3 ms contra 69.1 ms, **4.0 vezes mais**. A diferença está no que o servidor faz para fechar o TLS, não no caminho até ele. Sozinho, esse handshake responde por 86% da diferença de 60.2 ms entre os dois no DoT com conexão nova.
 
-**Limitação de instrumentação:** no DoH os tempos de handshake não foram registrados (120 consultas com `t_tcp_ms` e `t_tls_ms` vazios). O cliente HTTP não expõe esses tempos, e o coletor não tinha como separá-los. A mesma decomposição do DoT não existe para o DoH, e o custo dele aparece só como total. A versão do HTTP negociada, que a seção 9.4 do plano manda registrar, também ficou vazia.
+**Limitação de instrumentação:** no DoH os tempos de handshake não foram registrados (120 consultas com `t_tcp_ms` e `t_tls_ms` vazios). O coletor usado neste lote não lia esses tempos do cliente HTTP. A mesma decomposição do DoT não existe para o DoH, e o custo dele aparece só como total. A versão do HTTP negociada, que a seção 9.4 do plano manda registrar, também ficou vazia. **Corrigido na instrumentação** (Protocolo, V5): o DoH passou a gravar os dois handshakes e as versões TLS e HTTP, e a decomposição aparece aqui sozinha quando houver dado da coleta definitiva.
 
 ### Conexão reaproveitada
 

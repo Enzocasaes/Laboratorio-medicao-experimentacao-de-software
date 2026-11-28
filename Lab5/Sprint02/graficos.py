@@ -155,7 +155,9 @@ def g1_ecdf(linhas: list[dict]) -> str:
                            12, TINTA, ancora, "600"))
     return documento(
         430, "G1 — Distribuição da latência no E-1 (Do53, C3)",
-        "Fração das consultas respondidas até cada tempo. Ponto = mediana. 300 consultas por resolvedor, rede-c.",
+        "Fração das consultas respondidas até cada tempo. Ponto = mediana. "
+        f"{_n_por_resolvedor(e1)} consultas por resolvedor, "
+        f"{', '.join(sorted({l['rede_id'] for l in linhas}))}.",
         corpo)
 
 
@@ -271,6 +273,39 @@ def g3_protocolo(inf: dict) -> str:
 # ------------------------------------------------------------ G4 serie
 
 
+def _n_por_resolvedor(e1: list[dict]) -> str:
+    contagem = {r: sum(1 for l in e1 if l["resolvedor"] == r) for r in COR}
+    valores = sorted(set(contagem.values()))
+    return str(valores[0]) if len(valores) == 1 else f"{valores[0]} a {valores[-1]}"
+
+
+def _duracao(segundos: float) -> str:
+    if segundos < 60:
+        return f"{segundos:.0f} s"
+    if segundos < 3600:
+        return f"{segundos / 60:.0f} min"
+    if segundos < 2 * 86400:
+        return f"{segundos / 3600:.0f} h"
+    return f"{segundos / 86400:.0f} dias"
+
+
+def _legenda_serie(rodadas: list[str], por_rodada: dict) -> str:
+    """Texto do G4 calculado dos dados (antes fixo em '60 rodadas a cada 10 s')."""
+    instantes = [datetime.strptime(r, "%Y%m%dT%H%M%SZ") for r in rodadas]
+    passos = [(b - a).total_seconds() for a, b in zip(instantes, instantes[1:])]
+    passo = est.mediana(passos) if passos else 0.0
+    total = (instantes[-1] - instantes[0]).total_seconds() + passo
+    dias = sorted({i.strftime("%d/%m/%Y") for i in instantes})
+    periodo = f"em {dias[0]}" if len(dias) == 1 else f"de {dias[0]} a {dias[-1]}"
+    dominios = est.mediana([len(v.get("1.1.1.1", [])) for v in por_rodada.values()])
+    texto = (f"{len(rodadas)} rodadas a cada {_duracao(passo)} {periodo}, "
+             f"{dominios:.0f} domínios por rodada.")
+    if total < 6 * 3600:
+        texto += (" Substitui o boxplot por faixa horária "
+                  f"(só {_duracao(total)} de coleta).")
+    return texto
+
+
 def g4_serie(linhas: list[dict]) -> str:
     e1 = [l for l in linhas if l["experimento"] == "E-1" and l["sucesso"]]
     por_rodada: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
@@ -306,7 +341,7 @@ def g4_serie(linhas: list[dict]) -> str:
         corpo.append(texto(LARGURA - 142, yy + 4, f"{NOME[resolvedor]}", 12, TINTA, peso="600"))
     return documento(
         400, "G4 — Mediana da latência por rodada (E-1, Do53, C3)",
-        "60 rodadas a cada 10 s em 24/11/2026, 5 domínios por rodada. Substitui o boxplot por faixa horária (só 10 min de coleta).",
+        _legenda_serie(rodadas, por_rodada),
         corpo)
 
 
@@ -343,7 +378,7 @@ def g5_sensibilidade(inf: dict) -> str:
                        12, TINTA_FRACA, "middle"))
     return documento(
         int(base_y + 50), "G5 — A H-a resiste às análises de sensibilidade?",
-        "Some quando se desconta o RTT (S2) e quando se tiram as consultas autoaquecidas (S1).",
+        "Deixa de ser significativa sem as consultas autoaquecidas (S1) e descontado o RTT (S2).",
         corpo)
 
 
@@ -366,8 +401,10 @@ def main() -> None:
     p.add_argument("--lote", default=LOTE)
     p.add_argument("--inferencia", type=Path, default=RESULTADOS / "inferencia.json")
     p.add_argument("--saida", type=Path, default=RESULTADOS / "graficos")
+    p.add_argument("--rede", default=None,
+                   help="analisa so' esta rede (obrigatorio com mais de uma; Planejamento 10.2)")
     a = p.parse_args()
-    linhas = ana.carregar(a.base, a.lote)
+    linhas = ana.uma_rede(ana.carregar(a.base, a.lote), a.rede)
     inf = json.loads(a.inferencia.read_text(encoding="utf-8"))
     a.saida.mkdir(parents=True, exist_ok=True)
     for nome, svg in gerar(linhas, inf).items():

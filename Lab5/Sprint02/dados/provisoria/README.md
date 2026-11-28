@@ -7,6 +7,9 @@
 > na base, para o manifesto e os hashes do bruto não mudarem. Os desvios da
 > tabela abaixo **continuam valendo** e limitam o que o relatório pode
 > concluir (seção "Alcance", no fim).
+>
+> **Ratificada pela D14 (28/11/2026):** com um só participante e sem tempo
+> para os 7 dias, este lote é a base **final** da S02.
 
 É uma coleta **curta**, feita em 24/11/2026
 antes de o protocolo estar pronto (ProtocoloExperimental.md, seção 9), porque
@@ -33,12 +36,50 @@ para o Google, então foi usado como `padrao`. A rede é classificada como
 direto". A decisão é do participante C, tomada em 24/11/2026, e precisa ser
 levada ao grupo antes da coleta definitiva.
 
-## Correção feita antes do início
+**Endereço do padrão: divergência explicada (28/11/2026).**
+O log registra `nameservers configurados no sistema: 192.168.2.1, 8.8.8.8,
+1.1.1.1`, mas o padrão sondado e medido foi **`192.168.1.1`**. Verificado na
+mesma máquina em 28/11/2026 (`Get-NetAdapter`, `Get-NetRoute`,
+`Get-DnsClientServerAddress`):
 
-O `validar_rede.py` classificou a rede como **(c), interceptação**, por um
-falso positivo. A consulta de AS à Team Cymru falhava de forma intermitente,
-e um AS vazio contava como "AS não bate". Foram acrescentados fallback para o
-8.8.8.8 e novas tentativas. Com isso, a classificação ficou (b) e estável.
+| Interface | Estado | Endereço | Rota padrão | DNS configurado |
+| --- | --- | --- | --- | --- |
+| Wi-Fi | conectada | 192.168.1.190 (DHCP) | **192.168.1.1** | 8.8.8.8, 1.1.1.1 |
+| Ethernet | **desconectada** | 169.254.x (sem rede) | — | 192.168.2.1 |
+
+O `192.168.2.1` é um DNS que ficou gravado no adaptador **Ethernet, sem
+cabo**, e não pertence a esta rede; o dnspython lista os servidores de todos
+os adaptadores, inclusive os desconectados. A coleta usa o Wi-Fi, cujo
+gateway é o `192.168.1.1`, o roteador que atende na porta 53 (R6-b,
+Protocolo 8.2). Não há dupla NAT.
+
+## A ficha da rede: o que o log registra
+
+*Seção corrigida em 28/11/2026 (auditoria da S02): a versão anterior dizia que
+a correção tinha sido feita antes do início e que a classificação ficou (b) e
+estável. O log mostra outra sequência.*
+
+| Hora (24/11, BRT) | Evento | Fonte |
+| --- | --- | --- |
+| 14:11 | Commit `d1f24fb`: o `validar_rede.py` passa a alternar 1.1.1.1 e 8.8.8.8 na consulta de AS à Team Cymru | git |
+| 14:15 | Ficha do início da coleta: **(c), interceptação**, porque o AS do 1.1.1.1 veio vazio ("?") e AS vazio contava como "não bate". Upstream do padrão: **Google** (AS15169) | `rede-c.log`, linhas 2–16 |
+| 14:15–14:25 | Coleta das 60 rodadas | `rede-c.log` |
+| 14:28 | Segunda correção (AS indeterminado não acusa interceptação) e **ficha refeita depois da coleta**: (b), upstream do padrão **Cloudflare** (AS13335) | nota no fim do `rede-c.log`; commit `e725bd4` |
+
+Consequências, que valem para a leitura dos resultados:
+
+- A ficha versionada (`rede-c_ficha_20261124.json`) é a **refeita**, gerada
+  com o instrumento já alterado. A ficha do início, (c), foi **sobrescrita**
+  (mesmo nome de arquivo) e só sobrevive no texto do log.
+- A classificação (c) foi um falso positivo do instrumento: o AS do 8.8.8.8
+  bateu, e o `id.server` do 1.1.1.1 respondeu (`gru23`), o que não acontece
+  quando a porta 53 é interceptada.
+- O upstream do padrão **mudou entre as duas fichas** (Google, depois
+  Cloudflare). Coerente com um roteador que recebe os dois públicos por DHCP e
+  alterna entre eles; não é estável. Ver a seção seguinte.
+- Para a coleta definitiva, o `coletar_rede.ps1` grava a ficha **antes** do
+  coletor e não a sobrescreve no mesmo dia (`Write-Ficha` pula se o arquivo
+  existe).
 
 ## Arquivos
 

@@ -10,26 +10,26 @@ A issue #134 já verificou **qualidade e integridade**: se os arquivos batem, se
 
 | # | Item | Onde | Veredito |
 |---|---|---|---|
-| C1 | Pontos de coleta | D2 | **divergente** |
-| C2 | Duração da coleta | D5 | **divergente** |
-| C3 | Intervalo entre rodadas | D4 | **divergente** |
-| C4 | Nomes por rodada e no total | D3 e 9.7 | **divergente** |
-| C5 | Condições de cache | 9.3 e D1 | **divergente** |
-| C6 | Cadência de consultas a serviço de terceiro | 7.2 e enunciado | **divergente** |
-| C7 | Dados que não podem ser versionados | 7.5 | **conforme** |
-| C8 | Blocos completos | 6.1 | **conforme** |
-| C9 | Ordem dos tratamentos sorteada por rodada | 6.3 | **conforme** |
-| C10 | Distância entre os tratamentos de um bloco | 7.1 e 7.2 | **divergente** |
-| C11 | Base do E-2 | 9.2 | **divergente** |
-| C12 | Registro completo do esquema por consulta | 9.4 e 9.6 | **divergente** |
-| C13 | Regras de exclusão e censura | 7.4 e 10.4 | **não exercitado** |
-| C14 | Sensibilidade 3, troca de ponto de presença | 10.6 e 10.2 | **divergente** |
+| C1 | Pontos de coleta | Prot. D2 | **divergente** |
+| C2 | Duração da coleta | Prot. D5 | **divergente** |
+| C3 | Intervalo entre rodadas | Prot. D4; Plan. 9.6 | **divergente** |
+| C4 | Nomes por rodada e no total | Prot. D3; Plan. 9.7 | **divergente** |
+| C5 | Condições de cache | Plan. 9.3; Prot. D1 | **divergente** |
+| C6 | Cadência de consultas a serviço de terceiro | enunciado; Prot. R8 | **divergente** |
+| C7 | Dados que não podem ser versionados | Plan. 9.6; Prot. 6.8 | **conforme** |
+| C8 | Blocos completos | Plan. 10.2 | **conforme** |
+| C9 | Ordem dos tratamentos sorteada por rodada | Plan. 9.6 | **conforme** |
+| C10 | Distância entre os tratamentos de um bloco | Plan. 9.8; Prot. R8 | **divergente** |
+| C11 | Base do E-2 | Plan. 9.2 e 9.3 | **divergente** |
+| C12 | Registro completo do esquema por consulta | Plan. 9.4 e 9.6 | **divergente** |
+| C13 | Regras de exclusão e censura | Plan. 10.4 | **não exercitado** |
+| C14 | Sensibilidade 3, troca de ponto de presença | Plan. 10.6 | **divergente** |
 
 ---
 
 ## C1. Pontos de coleta
 
-**Veredito: divergente** · desenho: D2
+**Veredito: divergente** · desenho: Prot. D2
 
 - **O desenho pede:** 3 redes, uma por integrante, no mesmo período
 - **A base mostra:** 1 (rede-c)
@@ -38,7 +38,7 @@ Sem réplica entre redes, não há como saber se a direção do efeito se repete
 
 ## C2. Duração da coleta
 
-**Veredito: divergente** · desenho: D5
+**Veredito: divergente** · desenho: Prot. D5
 
 - **O desenho pede:** 7 dias no mínimo, 10 recomendados
 - **A base mostra:** 9.8 minutos
@@ -47,7 +47,7 @@ A unidade de inferência de C1, C2 e E-2 é a janela de 6 h (10.2). Em 10 minuto
 
 ## C3. Intervalo entre rodadas
 
-**Veredito: divergente** · desenho: D4
+**Veredito: divergente** · desenho: Prot. D4; Plan. 9.6
 
 - **O desenho pede:** 30 minutos
 - **A base mostra:** 10 s (mín. 10, máx. 10), 60 rodadas
@@ -56,7 +56,7 @@ Rodadas a cada 10 s multiplicam o autoaquecimento: a consulta de uma rodada aind
 
 ## C4. Nomes por rodada e no total
 
-**Veredito: divergente** · desenho: D3 e 9.7
+**Veredito: divergente** · desenho: Prot. D3; Plan. 9.7
 
 - **O desenho pede:** 80 por rodada (60 de C3 + 10 de C1 + 10 de C2); 180 domínios estratificados
 - **A base mostra:** 5 por rodada; 15 domínios, sem estratos
@@ -65,7 +65,7 @@ A unidade de inferência de C3 é o nome, então o n do teste primário é 15, e
 
 ## C5. Condições de cache
 
-**Veredito: divergente** · desenho: 9.3 e D1
+**Veredito: divergente** · desenho: Plan. 9.3; Prot. D1
 
 - **O desenho pede:** C1, C2, C3
 - **A base mostra:** C3
@@ -74,7 +74,7 @@ Sem C1 e C2 não há cache controlado: a Q2 e a H-b ficam sem dado, e o estado d
 
 ## C6. Cadência de consultas a serviço de terceiro
 
-**Veredito: divergente** · desenho: 7.2 e enunciado
+**Veredito: divergente** · desenho: enunciado; Prot. R8
 
 - **O desenho pede:** no máximo 1 consulta por segundo, por serviço
 - **A base mostra:** média de 1.02/s; **pico de 10 consultas no mesmo segundo**
@@ -84,11 +84,11 @@ Sem C1 e C2 não há cache controlado: a Q2 e a H-b ficam sem dado, e o estado d
 | `1.1.1.1` | 600 | 1.02 | 10 |
 | `8.8.8.8` | 600 | 1.02 | 10 |
 
-A regra do enunciado é sobre o ritmo, e a média respeitá-la não basta: a rodada inteira dispara em pouco mais de um segundo e depois fica parada. O desenho (7.2) previa espaçar os **blocos** em 1 s — as três consultas de um bloco vão para três serviços diferentes, então basta isso. A correção é no coletor, não na análise, e precisa entrar antes da coleta definitiva.
+A regra do enunciado é sobre o ritmo, e a média respeitá-la não basta: a rodada inteira dispara em pouco mais de um segundo e depois fica parada. **Corrigido no coletor** (Prot. R8): no máximo uma consulta por segundo a cada serviço público, contando aquecimentos e sondas. Vale a partir da coleta definitiva; este lote continua divergente.
 
 ## C7. Dados que não podem ser versionados
 
-**Veredito: conforme** · desenho: 7.5
+**Veredito: conforme** · desenho: Plan. 9.6; Prot. 6.8
 
 - **O desenho pede:** sem IP público da rede, sem sub-rede ECS, identificador opaco por rede
 - **A base mostra:** colunas com nome de IP ou ECS: 0; células com endereço IPv4 fora da coluna `resolvedor`: 0; identificadores de rede: `rede-c`
@@ -97,34 +97,34 @@ A base versionada não carrega endereço que identifique a rede de ninguém. O �
 
 ## C8. Blocos completos
 
-**Veredito: conforme** · desenho: 6.1
+**Veredito: conforme** · desenho: Plan. 10.2
 
-- **O desenho pede:** todo bloco recebe todos os tratamentos; bloco incompleto sai inteiro (7.4)
+- **O desenho pede:** todo bloco recebe todos os tratamentos; sem isso o Δ pareado não existe
 - **A base mostra:** E-1: 300 blocos, todos com 3 resolvedores; E-2: 120 blocos, todos com 5 condições
 
 O pareamento vale: nenhuma comparação atravessa blocos, e nenhum bloco precisou ser descartado por falta de tratamento.
 
 ## C9. Ordem dos tratamentos sorteada por rodada
 
-**Veredito: conforme** · desenho: 6.3
+**Veredito: conforme** · desenho: Plan. 9.6
 
 - **O desenho pede:** nenhum tratamento sistematicamente primeiro ou último; posição média perto de 13, dentro do que o sorteio explica
 - **A base mostra:** posição média entre 11.2 e 14.4 (de 1 a 25), afastamento máximo de 2.1 desvios do centro; 0 rodadas com lacuna na `ordem`
 
-A aleatorização funcionou. É o único controle experimental que sobreviveu integralmente à coleta curta, e é o que separa este estudo de uma observação.
+A aleatorização funcionou. Junto com os blocos completos (C8), é o controle experimental que sobreviveu integralmente à coleta curta, e é o que separa este estudo de uma observação.
 
 ## C10. Distância entre os tratamentos de um bloco
 
-**Veredito: divergente** · desenho: 7.1 e 7.2
+**Veredito: divergente** · desenho: Plan. 9.8; Prot. R8
 
-- **O desenho pede:** milissegundos: o bloco precisa ver a mesma condição de rede
+- **O desenho pede:** consultas pareadas próximas no tempo (Plan. 9.8: segundos; Prot. R8: em sequência, abaixo de 200 ms)
 - **A base mostra:** mediana de 604 ms, máximo de 1794 ms
 
-A ordem é sorteada sobre a **rodada inteira**, e não dentro do bloco, então as três consultas de um nome caem em pontos distantes da rodada — até 1.8 s de intervalo, e não os milissegundos que o desenho escreveu. O efeito prático é pequeno, porque a rodada inteira dura menos de dois segundos, mas as duas coisas se resolvem juntas: espaçar os blocos em 1 s (C6) e sortear a ordem **dentro** do bloco mantém o bloco compacto e a cadência respeitada.
+A ordem é sorteada sobre a **rodada inteira**, e não dentro do bloco, então as três consultas de um nome caem em pontos distantes da rodada — até 1.8 s de intervalo. O efeito prático é pequeno, porque a rodada inteira dura menos de dois segundos. **Corrigido no coletor** (Prot. R8): a ordem passou a ser sorteada por bloco, e as consultas de um bloco do E-1 saem em sequência, sem outra consulta no meio.
 
 ## C11. Base do E-2
 
-**Veredito: divergente** · desenho: 9.2
+**Veredito: divergente** · desenho: Plan. 9.2 e 9.3
 
 - **O desenho pede:** 10 nomes de cache quente (C2), para o tempo de recursão não se misturar ao custo de transporte
 - **A base mostra:** 1 nome (`google.com`) em C3
@@ -133,16 +133,16 @@ Sem a zona (D1) o E-2 roda num domínio real, de cache natural. Com um nome só,
 
 ## C12. Registro completo do esquema por consulta
 
-**Veredito: divergente** · desenho: 9.4 e 9.6
+**Veredito: divergente** · desenho: Plan. 9.4 e 9.6
 
 - **O desenho pede:** versão do TLS e do HTTP negociadas e tempos de handshake registrados
-- **A base mostra:** `tls_versao` no DoT (120 de 240); `tls_versao` no DoH (240 de 240); `http_versao` no DoH (240 de 240); `t_tcp_ms`/`t_tls_ms` no DoH (120 de 120)
+- **A base mostra:** `tls_versao` vazio no DoH em 240 de 240 consultas; `http_versao` vazio no DoH em 240 de 240 consultas; `t_tcp_ms`/`t_tls_ms` vazios no DoH com conexão nova em 120 de 120 consultas
 
-A pilha do cliente é um fator de confusão conhecido (9.8). Sem a versão do HTTP não dá para afirmar que o DoH rodou em HTTP/2, e sem os handshakes o custo do DoH não pode ser decomposto como o do DoT (`descritiva.md`, 4).
+A pilha do cliente é um fator de confusão conhecido (Plan. 9.8). Sem a versão do HTTP não dá para afirmar que o DoH rodou em HTTP/2, e sem os handshakes o custo do DoH não pode ser decomposto como o do DoT (`descritiva.md`, 4). **Corrigido na instrumentação** (Prot. V5): o DoH passou a gravar versão HTTP, versão TLS e os dois handshakes. Vale a partir da coleta definitiva.
 
 ## C13. Regras de exclusão e censura
 
-**Veredito: não exercitado** · desenho: 7.4 e 10.4
+**Veredito: não exercitado** · desenho: Plan. 10.4
 
 - **O desenho pede:** falha da rede local e falha do domínio saem da conta; timeout censurado em 2.000 ms
 - **A base mostra:** 0 falhas em 1500 consultas
@@ -151,7 +151,7 @@ Sem falha nenhuma, as regras de exclusão não chegaram a rodar sobre dado real.
 
 ## C14. Sensibilidade 3, troca de ponto de presença
 
-**Veredito: divergente** · desenho: 10.6 e 10.2
+**Veredito: divergente** · desenho: Plan. 10.6
 
 - **O desenho pede:** excluir as rodadas em que o ponto de presença do 1.1.1.1 mudou
 - **A base mostra:** 12 instâncias, 1 sítio; 0 trocas de sítio e 56 de instância em 59 transições
@@ -170,9 +170,10 @@ As divergências não se somam: elas atingem partes diferentes do estudo.
 | C5, C11 (sem a zona do grupo) | o que foi medido | Q2 e H-b ficam sem dado; o E-2 mede transporte em cache natural |
 | C6 (cadência) | ética e método | a regra do enunciado não foi cumprida no pico; não afeta os números, afeta a conduta |
 | C12 (esquema incompleto) | rastreabilidade | o custo do DoH não pode ser decomposto |
+| C10 (bloco disperso) | pareamento | as consultas de um bloco ficam até ~2 s distantes; efeito pequeno numa rodada de 2 s |
 | C14 (alcance de S3) | interpretação | a sensibilidade testa menos do que o nome dela sugere |
 
-**O que sobreviveu intacto:** o pareamento por bloco (C8), a aleatorização da ordem (C9), a proximidade temporal dentro do bloco (C10) e a privacidade (C7). São os quatro pontos que fazem deste um experimento, e não uma observação — e eles valem para os 10 minutos coletados.
+**O que sobreviveu intacto (3):** dados que não podem ser versionados (C7), blocos completos (C8), ordem dos tratamentos sorteada por rodada (C9). São estes os pontos que fazem deste um experimento, e não uma observação — e eles valem para os 10 minutos coletados.
 
 ## Para a coleta definitiva
 
@@ -183,11 +184,11 @@ Em ordem de impacto:
 3. **C3 — Intervalo entre rodadas.** 30 minutos.
 4. **C4 — Nomes por rodada e no total.** 80 por rodada (60 de C3 + 10 de C1 + 10 de C2); 180 domínios estratificados.
 5. **C5 — Condições de cache.** C1, C2, C3.
-6. **C6 — Cadência de consultas a serviço de terceiro.** no máximo 1 consulta por segundo, por serviço.
-7. **C10 — Distância entre os tratamentos de um bloco.** milissegundos: o bloco precisa ver a mesma condição de rede.
+6. **C6 — Cadência de consultas a serviço de terceiro.** no máximo 1 consulta por segundo, por serviço. *Já corrigido no coletor (Prot. R8).*
+7. **C10 — Distância entre os tratamentos de um bloco.** consultas pareadas próximas no tempo (Plan. 9.8: segundos; Prot. R8: em sequência, abaixo de 200 ms). *Já corrigido no coletor (Prot. R8).*
 8. **C11 — Base do E-2.** 10 nomes de cache quente (C2), para o tempo de recursão não se misturar ao custo de transporte.
-9. **C12 — Registro completo do esquema por consulta.** versão do TLS e do HTTP negociadas e tempos de handshake registrados.
+9. **C12 — Registro completo do esquema por consulta.** versão do TLS e do HTTP negociadas e tempos de handshake registrados. *Já corrigido na instrumentação (Prot. V5).*
 10. **C14 — Sensibilidade 3, troca de ponto de presença.** excluir as rodadas em que o ponto de presença do 1.1.1.1 mudou.
 
-A C6 é a única que não depende de tempo nem da zona: é uma mudança no coletor, de espaçar os blocos em um segundo, e pode ser feita agora.
+C6, C10 e C12 dependiam só do instrumento e já foram corrigidas no coletor; as demais dependem de calendário (C1–C3), da lista de domínios (C4) ou da zona do grupo (C5, C11), e só a coleta definitiva as resolve.
 

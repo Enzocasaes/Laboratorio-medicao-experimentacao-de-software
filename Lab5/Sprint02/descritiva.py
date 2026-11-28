@@ -114,6 +114,7 @@ def complemento_da_mediana(linhas: list[dict]) -> list[dict]:
             "razao": media / mediana if mediana else float("nan"),
             "assimetria": assimetria(valores),
             "curtose": curtose(valores),
+            "minimo": min(valores),
             "maximo": max(valores),
         })
     return saida
@@ -127,7 +128,8 @@ def perfil_de_percentis(linhas: list[dict]) -> list[dict]:
                              if l["experimento"] == "E-1" and l["resolvedor"] == resolvedor])
         if not valores:
             continue
-        linha = {"resolvedor": resolvedor, "n": len(valores), "maximo": max(valores)}
+        linha = {"resolvedor": resolvedor, "n": len(valores), "minimo": min(valores),
+                 "maximo": max(valores)}
         for p in PERCENTIS:
             linha[f"p{p}"] = est.percentil(valores, p)
         linha["razao_p99_p50"] = linha["p99"] / linha["p50"] if linha["p50"] else float("nan")
@@ -320,11 +322,12 @@ def relatorio(linhas: list[dict], lote: str) -> list[str]:
           "O plano de análise pede a média **ao lado** da mediana, não no lugar dela. "
           "A razão média ÷ mediana e a assimetria dizem o quanto uma substituiria a outra.", ""]
     s += [_tabela(["Exp.", "Resolvedor", "Protocolo", "Conexão", "n", "Média", "DP",
-                   "Mediana", "Média/med.", "Assim.", "Curtose", "Máx."],
+                   "Mediana", "Média/med.", "Assim.", "Curtose", "Mín.", "Máx."],
                   [[c["tratamento"][0], ROTULO.get(c["tratamento"][1], c["tratamento"][1]),
                     c["tratamento"][2], c["tratamento"][3], str(c["n"]),
                     _n(c["media"]), _n(c["desvio"]), _n(c["mediana"]), _n(c["razao"], 2),
-                    _n(c["assimetria"], 2), _n(c["curtose"], 1), _n(c["maximo"])]
+                    _n(c["assimetria"], 2), _n(c["curtose"], 1), _n(c["minimo"]),
+                    _n(c["maximo"])]
                    for c in complemento_da_mediana(linhas)])]
 
     e1 = {c["tratamento"][1]: c for c in complemento_da_mediana(linhas)
@@ -345,8 +348,8 @@ def relatorio(linhas: list[dict], lote: str) -> list[str]:
           "Assimetria positiva é cauda para a direita; curtose em excesso acima de 0 é cauda "
           "mais pesada que a da normal. Latência tem piso (o tempo mínimo de ida e volta) e "
           "não tem teto, então é esse o formato esperado — e é o que os números confirmam.", ""]
-    s += [_tabela(["Resolvedor", "n", "p50", "p75", "p90", "p95", "p99", "Máx.", "p99/p50"],
-                  [[ROTULO[p["resolvedor"]], str(p["n"]), _n(p["p50"]), _n(p["p75"]),
+    s += [_tabela(["Resolvedor", "n", "Mín.", "p50", "p75", "p90", "p95", "p99", "Máx.", "p99/p50"],
+                  [[ROTULO[p["resolvedor"]], str(p["n"]), _n(p["minimo"]), _n(p["p50"]), _n(p["p75"]),
                     _n(p["p90"]), _n(p["p95"]), _n(p["p99"]), _n(p["maximo"]),
                     _n(p["razao_p99_p50"], 1)]
                    for p in perfil_de_percentis(linhas)])]
@@ -361,7 +364,7 @@ def relatorio(linhas: list[dict], lote: str) -> list[str]:
               "É isto que sustenta, com os dados desta coleta, as três escolhas que o "
               "desenho fez antes de medir: mediana como estatística principal, testes de "
               "postos em vez de teste t, e IQR ÷ mediana em vez de coeficiente de variação "
-              "(DesenhoMetodologico, 5.2)."]
+              "(PlanejamentoEPesquisa, 7.4 e 10.1)."]
 
     # ---- 3
     s += ["", "## 3. Por nome (E-1)", "",
@@ -432,10 +435,13 @@ def relatorio(linhas: list[dict], lote: str) -> list[str]:
         quais = ", ".join(sorted({d["protocolo"] for d in sem_handshake}))
         s += ["", f"**Limitação de instrumentação:** no {quais} os tempos de handshake não "
               f"foram registrados ({sum(d['n'] for d in sem_handshake)} consultas com "
-              f"`t_tcp_ms` e `t_tls_ms` vazios). O cliente HTTP não expõe esses tempos, e o "
-              f"coletor não tinha como separá-los. A mesma decomposição do DoT não existe "
+              f"`t_tcp_ms` e `t_tls_ms` vazios). O coletor usado neste lote não lia esses "
+              f"tempos do cliente HTTP. A mesma decomposição do DoT não existe "
               f"para o {quais}, e o custo dele aparece só como total. A versão do HTTP "
-              f"negociada, que a seção 9.4 do plano manda registrar, também ficou vazia."]
+              f"negociada, que a seção 9.4 do plano manda registrar, também ficou vazia. "
+              f"**Corrigido na instrumentação** (Protocolo, V5): o DoH passou a gravar os "
+              f"dois handshakes e as versões TLS e HTTP, e a decomposição aparece aqui "
+              f"sozinha quando houver dado da coleta definitiva."]
 
     s += ["", "### Conexão reaproveitada", "",
           "O mesmo E-2 com a conexão já aberta — o regime em que navegadores operam —, "
@@ -513,9 +519,11 @@ def main() -> None:
     p.add_argument("--base", type=Path, default=BASE)
     p.add_argument("--lote", default=LOTE)
     p.add_argument("--saida", type=Path, default=SAIDA)
+    p.add_argument("--rede", default=None,
+                   help="analisa so' esta rede (obrigatorio com mais de uma; Planejamento 10.2)")
     opcoes = p.parse_args()
 
-    linhas = ana.carregar(opcoes.base, opcoes.lote)
+    linhas = ana.uma_rede(ana.carregar(opcoes.base, opcoes.lote), opcoes.rede)
     texto = "\n".join(relatorio(linhas, opcoes.lote)) + "\n"
 
     opcoes.saida.mkdir(parents=True, exist_ok=True)

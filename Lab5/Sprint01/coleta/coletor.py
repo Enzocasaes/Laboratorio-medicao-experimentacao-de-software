@@ -13,10 +13,15 @@ O QUE UMA RODADA FAZ, NESTA ORDEM
    subconjunto da vez (rodizio, `--subconjuntos`): cada dominio e'
    consultado uma rodada em cada tres. Com zona, **aquece C2**: consulta
    cada nome C2 uma vez em cada resolvedor e espera 2 s antes de medir.
-3. **Embaralha a lista** com semente registrada e executa. Sem isso, um
-   resolvedor seria sempre o primeiro, e a posicao na fila viraria parte da
-   diferenca medida.
-4. Grava cada medida assim que ela termina.
+3. **Agrupa em blocos e sorteia** com semente registrada: a ordem dos blocos
+   e a ordem dos tratamentos **dentro** de cada bloco (Protocolo, R8). Sem o
+   sorteio um resolvedor seria sempre o primeiro, e a posicao na fila viraria
+   parte da diferenca medida; sorteando por bloco, as consultas pareadas de
+   um bloco saem coladas no tempo, e nao espalhadas pela rodada (C10).
+4. Executa respeitando a **cadencia**: no maximo 1 consulta por segundo a
+   cada servico de terceiro (1.1.1.1 e 8.8.8.8), contando aquecimentos,
+   sondas de covariavel e consultas medidas (Protocolo, R8; C6).
+5. Grava cada medida assim que ela termina.
 
 POR QUE GRAVAR NO MEIO E NAO NO FIM. Uma coleta de 7 dias cai: a maquina
 dorme, o Wi-Fi some, alguem fecha o terminal. Gravando linha a linha, o que
@@ -84,6 +89,16 @@ DOMINIOS_PILOTO = (
 # cada 30 min, cada dominio e' consultado a cada 90 min, e nao a cada 30 — o
 # que reduz o autoaquecimento do cache pelas proprias consultas do grupo.
 SUBCONJUNTOS_PADRAO = 3
+
+# Cadencia (Protocolo, R8; conformidade C6): intervalo minimo entre duas
+# consultas ao mesmo servico de terceiro. O padrao da rede e' o roteador local
+# e nao entra na regra.
+CADENCIA_S = 1.0
+
+# Nomes de C1 e C2 por rodada (decisao D3). O padrao era 2, e um participante
+# que esquecesse o parametro coletaria 5 vezes menos (V2).
+NOMES_C1_PADRAO = 10
+NOMES_C2_PADRAO = 10
 
 PROTOCOLOS_E2 = (
     ("Do53", "unica"),
@@ -260,6 +275,91 @@ def montar_rodada(resolvedores: list[md.Resolvedor], dominios: list[str],
     return tratamentos
 
 
+# ------------------------------------------------------------- cadencia
+
+
+class Cadencia:
+    """No maximo uma consulta por `intervalo` segundos a cada servico controlado.
+
+    POR QUE. A regra de etica do enunciado e' de **ritmo**: a coleta provisoria
+    respeitou a media (1,02/s), mas disparava a rodada inteira em pouco mais
+    de um segundo, com pico de 10 consultas no mesmo segundo em cada servico
+    publico (conformidade C6). Media nao basta; o limite vale a cada instante.
+
+    COMO. `aguardar(servicos)` dorme ate' **todos** os servicos pedidos
+    poderem receber uma consulta; `registrar(servico)` marca o envio. Chamado
+    com os servicos do bloco inteiro antes do bloco, garante que as consultas
+    pareadas do E-1 (tres servicos diferentes) saiam coladas no tempo.
+    Servicos fora de `controlados` (o padrao da rede, que e' o roteador local)
+    passam direto. Relogio e sono sao injetaveis para os testes.
+    """
+
+    def __init__(self, controlados, intervalo: float = CADENCIA_S,
+                 relogio=time.monotonic, dormir=time.sleep):
+        self.controlados = set(controlados)
+        self.intervalo = intervalo
+        self.relogio = relogio
+        self.dormir = dormir
+        self._ultimo: dict[str, float] = {}
+
+    def aguardar(self, servicos) -> None:
+        alvo = max((self._ultimo[s] + self.intervalo for s in servicos
+                    if s in self.controlados and s in self._ultimo), default=None)
+        if alvo is None:
+            return
+        while (restante := alvo - self.relogio()) > 0:
+            self.dormir(restante)
+
+    def registrar(self, servico: str) -> None:
+        if servico in self.controlados:
+            self._ultimo[servico] = self.relogio()
+
+    def consultar(self, servico: str, funcao, *args, **kwargs):
+        """Espera a vez do servico, executa `funcao` e marca o envio."""
+        self.aguardar([servico])
+        try:
+            return funcao(*args, **kwargs)
+        finally:
+            self.registrar(servico)
+
+
+SEM_CADENCIA = Cadencia(())   # para chamadas fora da coleta (testes, verificacoes)
+
+
+# ----------------------------------------------------------------- blocos
+
+
+def chave_do_bloco(t: Tratamento) -> tuple[str, ...]:
+    """O bloco de pareamento do tratamento (Planejamento 10.2; Protocolo 4).
+
+    E-1: a mesma posicao nos tres resolvedores (Δ entre resolvedores).
+    E-2: o mesmo nome no mesmo resolvedor, nas cinco condicoes (Δ contra o
+    Do53 do proprio resolvedor).
+    """
+    if t.experimento == "E-1":
+        return ("E-1", t.condicao_cache, t.posicao)
+    return ("E-2", t.resolvedor.id, t.condicao_cache, t.posicao)
+
+
+def ordenar_por_blocos(tratamentos: list[Tratamento],
+                       sorteio: random.Random) -> list[list[Tratamento]]:
+    """Agrupa em blocos e sorteia a ordem dos blocos e a ordem dentro de cada um.
+
+    A rodada inteira continua aleatorizada (nenhum resolvedor e' sempre o
+    primeiro), mas as consultas que serao comparadas ficam juntas no tempo:
+    antes, sorteando a rodada inteira, as tres consultas de um nome caiam ate'
+    1,8 s distantes (conformidade C10).
+    """
+    blocos: dict[tuple[str, ...], list[Tratamento]] = {}
+    for t in tratamentos:
+        blocos.setdefault(chave_do_bloco(t), []).append(t)
+    lista = list(blocos.values())
+    sorteio.shuffle(lista)
+    for bloco in lista:
+        sorteio.shuffle(bloco)
+    return lista
+
+
 # ---------------------------------------------------------------- rodada
 
 
@@ -268,25 +368,29 @@ class Conexoes:
 
     Abertas sob demanda e com a primeira consulta descartada (secao 9.4): a
     primeira sobre uma conexao nova ainda carrega efeito de inicio e nao
-    representa o regime estavel que se quer medir.
+    representa o regime estavel que se quer medir. A consulta descartada
+    tambem e' uma consulta ao servico, e passa pela cadencia.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, cadencia: Cadencia = SEM_CADENCIA) -> None:
         self._tls: dict[str, object] = {}
         self._doh: dict[str, object] = {}
         self.reconexoes = 0
+        self.cadencia = cadencia
 
     def tls(self, resolvedor: md.Resolvedor, nome_aquecimento: str):
         if resolvedor.id not in self._tls:
             sock, *_ = md.abrir_tls(resolvedor)
-            md.medir_dot(resolvedor, nome_aquecimento, sock=sock)  # descartada
+            self.cadencia.consultar(resolvedor.id, md.medir_dot, resolvedor,
+                                    nome_aquecimento, sock=sock)  # descartada
             self._tls[resolvedor.id] = sock
         return self._tls[resolvedor.id]
 
     def doh(self, resolvedor: md.Resolvedor, nome_aquecimento: str):
         if resolvedor.id not in self._doh:
             cliente = md.abrir_doh()
-            md.medir_doh(resolvedor, nome_aquecimento, cliente=cliente)
+            self.cadencia.consultar(resolvedor.id, md.medir_doh, resolvedor,
+                                    nome_aquecimento, cliente=cliente)
             self._doh[resolvedor.id] = cliente
         return self._doh[resolvedor.id]
 
@@ -367,15 +471,40 @@ def aquecer_c2(pares: list[tuple[md.Resolvedor, str]],
     return resultados
 
 
-def executar_rodada(tratamentos: list[Tratamento], ambiente: Ambiente,
+def executar_rodada(blocos: list[list[Tratamento]], ambiente: Ambiente,
                     rede_id: str, rodada_id: str, interface: str,
                     covariaveis: dict[str, dict[str, object]],
-                    ultima_consulta: dict[tuple[str, str], float]) -> list[md.Medida]:
-    """Executa os tratamentos **na ordem recebida** (ja' embaralhada)."""
-    conexoes = Conexoes()
+                    ultima_consulta: dict[tuple[str, str], float],
+                    cadencia: Cadencia = SEM_CADENCIA) -> list[md.Medida]:
+    """Executa os blocos **na ordem recebida** (ja' sorteada), com cadencia.
+
+    Aceita tambem uma lista simples de tratamentos (cada um vira um bloco),
+    para quem chamava a versao anterior.
+
+    Antes de cada bloco espera que **todos** os seus servicos estejam livres;
+    assim o bloco do E-1, que vai a tres servicos diferentes, sai sem pausa no
+    meio. O bloco do E-2 vai cinco vezes ao mesmo servico e, pela regra,
+    leva ao menos quatro segundos — o custo de respeitar o ritmo.
+    """
+    if blocos and isinstance(blocos[0], Tratamento):
+        blocos = [[t] for t in blocos]  # type: ignore[list-item]
+    conexoes = Conexoes(cadencia)
     medidas: list[md.Medida] = []
+    sequencia = ((bloco, t) for bloco in blocos for t in bloco)
+    bloco_atual = None
     try:
-        for ordem, t in enumerate(tratamentos, start=1):
+        for ordem, (bloco, t) in enumerate(sequencia, start=1):
+            if bloco is not bloco_atual:
+                bloco_atual = bloco
+                cadencia.aguardar({x.resolvedor.id for x in bloco})
+            if t.conexao == "reaproveitada":
+                # abre (e aquece) a conexao antes de marcar o tempo: o
+                # aquecimento e' uma consulta e respeita a cadencia
+                if t.protocolo == "DoT":
+                    conexoes.tls(t.resolvedor, t.nome)
+                else:
+                    conexoes.doh(t.resolvedor, t.nome)
+            cadencia.aguardar([t.resolvedor.id])
             agora = time.time()
             chave = (t.resolvedor.id, t.nome)
             desde = (agora - ultima_consulta[chave]) if chave in ultima_consulta else None
@@ -390,13 +519,16 @@ def executar_rodada(tratamentos: list[Tratamento], ambiente: Ambiente,
                     # conexao caida: reabre, conta e mede de novo. A medida
                     # refeita fica marcada (M12), senao a reconexao nao
                     # deixaria rastro nenhum no CSV
+                    cadencia.registrar(t.resolvedor.id)
                     sock = conexoes.reabrir_tls(t.resolvedor, t.nome)
+                    cadencia.aguardar([t.resolvedor.id])
                     medida = md.medir_dot(t.resolvedor, t.nome, sock=sock)
                     medida.reconectou = True
             else:
                 cliente = (conexoes.doh(t.resolvedor, t.nome)
                            if t.conexao == "reaproveitada" else None)
                 medida = md.medir_doh(t.resolvedor, t.nome, cliente=cliente)
+            cadencia.registrar(t.resolvedor.id)
 
             covariavel = covariaveis.get(t.resolvedor.id, {})
             medida.ts_utc = datetime.now(timezone.utc).isoformat(timespec="milliseconds")
@@ -421,11 +553,19 @@ def executar_rodada(tratamentos: list[Tratamento], ambiente: Ambiente,
     return medidas
 
 
-def covariaveis_da_rodada(resolvedores: list[md.Resolvedor]) -> dict[str, dict[str, object]]:
-    """M11 e ponto de presenca, uma vez por rodada e por resolvedor."""
-    return {r.id: {"rtt_ms": md.rtt_tcp(r),
-                   "pop_id": md.pop_id(r) if r.tem_cifrado else ""}
-            for r in resolvedores}
+def covariaveis_da_rodada(resolvedores: list[md.Resolvedor],
+                          cadencia: Cadencia = SEM_CADENCIA) -> dict[str, dict[str, object]]:
+    """M11 e ponto de presenca, uma vez por rodada e por resolvedor.
+
+    A sonda de RTT abre uma conexao TCP e a de `id.server` e' uma consulta:
+    as duas contam na cadencia do servico.
+    """
+    resultado: dict[str, dict[str, object]] = {}
+    for r in resolvedores:
+        rtt = cadencia.consultar(r.id, md.rtt_tcp, r)
+        pop = cadencia.consultar(r.id, md.pop_id, r) if r.tem_cifrado else ""
+        resultado[r.id] = {"rtt_ms": rtt, "pop_id": pop}
+    return resultado
 
 
 def interface_ativa() -> str:
@@ -496,8 +636,11 @@ def main() -> None:
     analisador.add_argument("--subconjuntos", type=int, default=SUBCONJUNTOS_PADRAO,
                             help="rodizio de C3: em quantos subconjuntos a lista "
                                  "e' dividida (1 = todos em toda rodada)")
-    analisador.add_argument("--nomes-c1", type=int, default=2)
-    analisador.add_argument("--nomes-c2", type=int, default=2)
+    analisador.add_argument("--nomes-c1", type=int, default=NOMES_C1_PADRAO)
+    analisador.add_argument("--nomes-c2", type=int, default=NOMES_C2_PADRAO)
+    analisador.add_argument("--cadencia", type=float, default=CADENCIA_S,
+                            help="segundos minimos entre consultas ao mesmo servico "
+                                 "publico (Protocolo R8); nao reduzir na coleta")
     analisador.add_argument("--semente", type=int, default=None,
                             help="semente da ordem; o padrao sorteia e registra")
     analisador.add_argument("--saida", type=Path, default=None)
@@ -536,6 +679,14 @@ def main() -> None:
               "pendencia D1, dominio proprio do grupo)", file=sys.stderr)
     print(f"saida: {saida}", file=sys.stderr)
 
+    cadencia = Cadencia((r.id for r in resolvedores if r.tem_cifrado),
+                        intervalo=argumentos.cadencia)
+    print(f"cadencia: no maximo 1 consulta a cada {argumentos.cadencia:g} s por servico "
+          f"publico; ordem sorteada por bloco", file=sys.stderr)
+
+    def medir_aquecimento(resolvedor: md.Resolvedor, nome: str) -> md.Medida:
+        return cadencia.consultar(resolvedor.id, md.medir_do53, resolvedor, nome)
+
     ultima_consulta: dict[tuple[str, str], float] = {}
     primeira = not saida.exists()
     ja_gravadas = rodadas_ja_gravadas(saida)
@@ -546,17 +697,18 @@ def main() -> None:
     for numero in range(1, argumentos.rodadas + 1):
         inicio = time.monotonic()
         rodada_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        covariaveis = covariaveis_da_rodada(resolvedores)
+        covariaveis = covariaveis_da_rodada(resolvedores, cadencia)
         indice = (ja_gravadas + numero - 1) % len(subconjuntos)
         tratamentos = montar_rodada(resolvedores, subconjuntos[indice],
                                     argumentos.zona, argumentos.rede_id,
                                     rodada_id, argumentos.nomes_c1,
                                     argumentos.nomes_c2, nome_e2=nome_e2)
-        aquecimento = aquecer_c2(pares_a_aquecer(tratamentos), ultima_consulta)
-        sorteio.shuffle(tratamentos)
-        medidas = executar_rodada(tratamentos, ambiente, argumentos.rede_id,
+        aquecimento = aquecer_c2(pares_a_aquecer(tratamentos), ultima_consulta,
+                                 medir=medir_aquecimento)
+        blocos = ordenar_por_blocos(tratamentos, sorteio)
+        medidas = executar_rodada(blocos, ambiente, argumentos.rede_id,
                                   rodada_id, interface, covariaveis,
-                                  ultima_consulta)
+                                  ultima_consulta, cadencia)
         escrever(saida, medidas, cabecalho=primeira)
         primeira = False
 

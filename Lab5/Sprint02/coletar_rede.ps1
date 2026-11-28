@@ -4,7 +4,10 @@
 # gera a ficha da rede uma vez por dia (6.6). Executar a partir de Lab5/:
 #
 #   powershell -ExecutionPolicy Bypass -File Sprint02\coletar_rede.ps1 `
-#       -RedeId rede-c -Padrao 192.168.1.1 -Pasta Sprint02\dados\provisoria
+#       -RedeId rede-X -Padrao <ip do DNS da rede, Protocolo R6>
+#
+# Grava em Sprint02\dados\ (lote "definitiva"), com a lista L1 e a cadencia R8.
+# A pasta provisoria\ e' bruto fechado (D13) e e' recusada como destino.
 #
 # Para retomar depois de uma queda (6.7): mesmo -Pasta, e -Rodadas igual ao
 # numero de rodadas que faltam ate' o fim da janela de 7 dias.
@@ -15,7 +18,7 @@ param(
     [string]$Pasta = "Sprint02\dados",
     [int]$Rodadas = 336,
     [int]$Intervalo = 1800,
-    [string]$Dominios = "",          # vazio = lista de piloto (so' coleta provisoria)
+    [string]$Dominios = "Sprint02\dominios\c3.txt",   # lista L1; "" = lista de piloto (nao usar na definitiva)
     [string]$Zona = ""               # vazio = modo B
 )
 
@@ -24,6 +27,9 @@ $env:PYTHONUTF8 = "1"
 $env:PYTHONIOENCODING = "utf-8"
 $python = ".venv\Scripts\python.exe"
 if (-not (Test-Path $python)) { throw "Rode a partir de Lab5/, com a .venv montada (6.1)." }
+# o bruto ja' consolidado nao se edita (6.8): acrescentar rodadas a ele mudaria o hash
+if ($Pasta -match "provisoria") { throw "A pasta provisoria e' bruto fechado (D13); use Sprint02\dados." }
+if ($Dominios -and -not (Test-Path $Dominios)) { throw "Lista de dominios nao encontrada: $Dominios" }
 New-Item -ItemType Directory -Force $Pasta | Out-Null
 
 # caminhos relativos, para o log nao registrar a pasta do usuario (6.5)

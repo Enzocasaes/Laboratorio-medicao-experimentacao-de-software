@@ -7,8 +7,8 @@ outra pergunta, e e' a do Participante B:
     os dados que foram coletados sao os dados que o desenho experimental pediu?
 
 Cada verificacao abaixo compara um item do desenho
-(`Docs/DesenhoMetodologico.md` e `Docs/ProtocoloExperimental.md`) com o que a
-base mostra, e sai com um veredito:
+(`Docs/PlanejamentoEPesquisa.md`, abreviado "Plan.", e
+`Docs/ProtocoloExperimental.md`, "Prot.") com o que a base mostra, e sai com um veredito:
 
 - **conforme** -- o dado cumpre o que o desenho exige;
 - **divergente** -- o dado existe, mas nao e' o que o desenho pede. Divergencia
@@ -54,7 +54,7 @@ REDES_PREVISTAS = 3                 # D2
 DIAS_PREVISTOS = 7                  # D5
 INTERVALO_PREVISTO_S = 30 * 60      # D4
 NOMES_POR_RODADA_PREVISTOS = 80     # D3
-CADENCIA_MAXIMA = 1                 # DesenhoMetodologico 7.2: 1 consulta/s por servico
+CADENCIA_MAXIMA = 1                 # enunciado (etica) e Prot. R8: 1 consulta/s por servico
 CACHES_PREVISTOS = ("C1", "C2", "C3")
 SERVICOS_EXTERNOS = ("1.1.1.1", "8.8.8.8")
 
@@ -81,7 +81,7 @@ def instante(linha: dict) -> datetime:
 def v_redes(linhas: list[dict]) -> Verificacao:
     redes = sorted({l["rede_id"] for l in linhas})
     return Verificacao(
-        "C1", "Pontos de coleta", "D2",
+        "C1", "Pontos de coleta", "Prot. D2",
         f"{REDES_PREVISTAS} redes, uma por integrante, no mesmo período",
         f"{len(redes)} ({', '.join(redes)})",
         CONFORME if len(redes) >= REDES_PREVISTAS else DIVERGENTE,
@@ -94,7 +94,7 @@ def v_duracao(linhas: list[dict]) -> Verificacao:
     instantes = sorted(instante(l) for l in linhas)
     minutos = (instantes[-1] - instantes[0]).total_seconds() / 60
     return Verificacao(
-        "C2", "Duração da coleta", "D5",
+        "C2", "Duração da coleta", "Prot. D5",
         f"{DIAS_PREVISTOS} dias no mínimo, 10 recomendados",
         f"{minutos:.1f} minutos",
         DIVERGENTE if minutos < DIAS_PREVISTOS * 24 * 60 else CONFORME,
@@ -113,7 +113,7 @@ def v_intervalo(linhas: list[dict]) -> Verificacao:
     gaps = [(b - a).total_seconds() for a, b in zip(ordenados, ordenados[1:])]
     mediana = statistics.median(gaps) if gaps else float("nan")
     return Verificacao(
-        "C3", "Intervalo entre rodadas", "D4",
+        "C3", "Intervalo entre rodadas", "Prot. D4; Plan. 9.6",
         f"{INTERVALO_PREVISTO_S // 60} minutos",
         f"{mediana:.0f} s (mín. {min(gaps):.0f}, máx. {max(gaps):.0f}), "
         f"{len(ordenados)} rodadas" if gaps else "—",
@@ -131,7 +131,7 @@ def v_nomes(linhas: list[dict]) -> Verificacao:
     nomes = {l["nome"] for l in linhas if l["experimento"] == "E-1"}
     por_rodada_tam = sorted({len(v) for v in por_rodada.values()})
     return Verificacao(
-        "C4", "Nomes por rodada e no total", "D3 e 9.7",
+        "C4", "Nomes por rodada e no total", "Prot. D3; Plan. 9.7",
         f"{NOMES_POR_RODADA_PREVISTOS} por rodada (60 de C3 + 10 de C1 + 10 de C2); "
         f"180 domínios estratificados",
         f"{por_rodada_tam if len(por_rodada_tam) > 1 else por_rodada_tam[0]} por rodada; "
@@ -147,7 +147,7 @@ def v_cache(linhas: list[dict]) -> Verificacao:
     vistas = sorted({l["condicao_cache"] for l in linhas})
     faltam = [c for c in CACHES_PREVISTOS if c not in vistas]
     return Verificacao(
-        "C5", "Condições de cache", "9.3 e D1",
+        "C5", "Condições de cache", "Plan. 9.3; Prot. D1",
         f"{', '.join(CACHES_PREVISTOS)}",
         f"{', '.join(vistas)}",
         DIVERGENTE if faltam else CONFORME,
@@ -179,15 +179,15 @@ def v_cadencia(linhas: list[dict]) -> Verificacao:
         maior_media = max(maior_media, media)
         detalhe.append(f"| `{servico}` | {len(tempos)} | {media:.2f} | {pico} |")
     return Verificacao(
-        "C6", "Cadência de consultas a serviço de terceiro", "7.2 e enunciado",
+        "C6", "Cadência de consultas a serviço de terceiro", "enunciado; Prot. R8",
         f"no máximo {CADENCIA_MAXIMA} consulta por segundo, por serviço",
         f"média de {maior_media:.2f}/s; **pico de {pior} consultas no mesmo segundo**",
         DIVERGENTE if pior > CADENCIA_MAXIMA else CONFORME,
         "A regra do enunciado é sobre o ritmo, e a média respeitá-la não basta: a rodada "
-        "inteira dispara em pouco mais de um segundo e depois fica parada. O desenho (7.2) "
-        "previa espaçar os **blocos** em 1 s — as três consultas de um bloco vão para três "
-        "serviços diferentes, então basta isso. A correção é no coletor, não na análise, e "
-        "precisa entrar antes da coleta definitiva.",
+        "inteira dispara em pouco mais de um segundo e depois fica parada. **Corrigido no "
+        "coletor** (Prot. R8): no máximo uma consulta por segundo a cada serviço público, "
+        "contando aquecimentos e sondas. Vale a partir da coleta definitiva; este lote "
+        "continua divergente.",
         ["| Serviço | Consultas | Média (/s) | Pico em 1 s |", "|---|---|---|---|"] + detalhe)
 
 
@@ -208,7 +208,7 @@ def v_privacidade(linhas: list[dict]) -> Verificacao:
                 enderecos[coluna] += 1
     redes = sorted({l["rede_id"] for l in linhas})
     return Verificacao(
-        "C7", "Dados que não podem ser versionados", "7.5",
+        "C7", "Dados que não podem ser versionados", "Plan. 9.6; Prot. 6.8",
         "sem IP público da rede, sem sub-rede ECS, identificador opaco por rede",
         f"colunas com nome de IP ou ECS: {len(suspeitas)}; células com endereço IPv4 fora "
         f"da coluna `resolvedor`: {sum(enderecos.values())}; identificadores de rede: "
@@ -243,8 +243,8 @@ def v_blocos(linhas: list[dict]) -> Verificacao:
                       (f", todos com {max(t2)} condições" if len(t2) == 1
                        else f", tamanhos {dict(t2)}"))
     return Verificacao(
-        "C8", "Blocos completos", "6.1",
-        "todo bloco recebe todos os tratamentos; bloco incompleto sai inteiro (7.4)",
+        "C8", "Blocos completos", "Plan. 10.2",
+        "todo bloco recebe todos os tratamentos; sem isso o Δ pareado não existe",
         "; ".join(partes) if partes else "sem blocos",
         CONFORME if completo else DIVERGENTE,
         "O pareamento vale: nenhuma comparação atravessa blocos, e nenhum bloco precisou "
@@ -270,15 +270,16 @@ def v_ordem(linhas: list[dict]) -> Verificacao:
          for k, m in medias.items()}
     ok = not lacunas and max(z.values()) < 3
     return Verificacao(
-        "C9", "Ordem dos tratamentos sorteada por rodada", "6.3",
+        "C9", "Ordem dos tratamentos sorteada por rodada", "Plan. 9.6",
         f"nenhum tratamento sistematicamente primeiro ou último; "
         f"posição média perto de {centro:.0f}, dentro do que o sorteio explica",
         f"posição média entre {min(medias.values()):.1f} e {max(medias.values()):.1f} "
         f"(de 1 a {tamanho}), afastamento máximo de {max(z.values()):.1f} desvios do "
         f"centro; {len(lacunas)} rodadas com lacuna na `ordem`",
         CONFORME if ok else DIVERGENTE,
-        "A aleatorização funcionou. É o único controle experimental que sobreviveu "
-        "integralmente à coleta curta, e é o que separa este estudo de uma observação.")
+        "A aleatorização funcionou. Junto com os blocos completos (C8), é o controle "
+        "experimental que sobreviveu integralmente à coleta curta, e é o que separa este "
+        "estudo de uma observação.")
 
 
 def v_pareamento(linhas: list[dict]) -> Verificacao:
@@ -289,17 +290,17 @@ def v_pareamento(linhas: list[dict]) -> Verificacao:
     larguras = [(max(v) - min(v)).total_seconds() * 1000 for v in blocos.values()]
     mediana = statistics.median(larguras)
     return Verificacao(
-        "C10", "Distância entre os tratamentos de um bloco", "7.1 e 7.2",
-        "milissegundos: o bloco precisa ver a mesma condição de rede",
+        "C10", "Distância entre os tratamentos de um bloco", "Plan. 9.8; Prot. R8",
+        "consultas pareadas próximas no tempo (Plan. 9.8: segundos; Prot. R8: em sequência, "
+        "abaixo de 200 ms)",
         f"mediana de {mediana:.0f} ms, máximo de {max(larguras):.0f} ms",
         CONFORME if max(larguras) < 200 else DIVERGENTE,
         f"A ordem é sorteada sobre a **rodada inteira**, e não dentro do bloco, então as "
         f"três consultas de um nome caem em pontos distantes da rodada — até "
-        f"{max(larguras) / 1000:.1f} s de intervalo, e não os milissegundos que o desenho "
-        f"escreveu. O efeito prático é pequeno, porque a rodada inteira dura menos de dois "
-        f"segundos, mas as duas coisas se resolvem juntas: espaçar os blocos em 1 s (C6) e "
-        f"sortear a ordem **dentro** do bloco mantém o bloco compacto e a cadência "
-        f"respeitada.")
+        f"{max(larguras) / 1000:.1f} s de intervalo. O efeito prático é pequeno, porque a "
+        f"rodada inteira dura menos de dois segundos. **Corrigido no coletor** (Prot. R8): "
+        f"a ordem passou a ser sorteada por bloco, e as consultas de um bloco do E-1 saem "
+        f"em sequência, sem outra consulta no meio.")
 
 
 def v_e2_cache(linhas: list[dict]) -> Verificacao:
@@ -307,7 +308,7 @@ def v_e2_cache(linhas: list[dict]) -> Verificacao:
     caches = sorted({l["condicao_cache"] for l in e2})
     nomes = sorted({l["nome"] for l in e2})
     return Verificacao(
-        "C11", "Base do E-2", "9.2",
+        "C11", "Base do E-2", "Plan. 9.2 e 9.3",
         "10 nomes de cache quente (C2), para o tempo de recursão não se misturar ao "
         "custo de transporte",
         f"{len(nomes)} nome ({', '.join(f'`{n}`' for n in nomes)}) em "
@@ -320,31 +321,39 @@ def v_e2_cache(linhas: list[dict]) -> Verificacao:
 
 
 def v_esquema(linhas: list[dict]) -> Verificacao:
+    # Onde cada campo pode existir: a versao TLS no DoT so' e' lida no
+    # handshake (conexao nova); no DoH, o cliente HTTP a expoe em toda
+    # requisicao. Contar o DoT reaproveitado seria acusar um vazio que o
+    # desenho preve.
     faltando = []
-    for (proto, campo) in (("DoT", "tls_versao"), ("DoH", "tls_versao"),
-                           ("DoH", "http_versao")):
-        alvo = [l for l in linhas if l["protocolo"] == proto and l["conexao"] != "unica"]
+    for (proto, conexoes, campo) in (("DoT", ("nova",), "tls_versao"),
+                                     ("DoH", ("nova", "reaproveitada"), "tls_versao"),
+                                     ("DoH", ("nova", "reaproveitada"), "http_versao")):
+        alvo = [l for l in linhas if l["protocolo"] == proto and l["conexao"] in conexoes]
         vazios = sum(1 for l in alvo if not l[campo])
         if alvo and vazios:
-            faltando.append(f"`{campo}` no {proto} ({vazios} de {len(alvo)})")
+            faltando.append(f"`{campo}` vazio no {proto} em {vazios} de {len(alvo)} consultas")
     handshake = [l for l in linhas if l["protocolo"] == "DoH" and l["conexao"] == "nova"]
     sem_hs = sum(1 for l in handshake if l["t_tcp_ms"] is None)
     if sem_hs:
-        faltando.append(f"`t_tcp_ms`/`t_tls_ms` no DoH ({sem_hs} de {len(handshake)})")
+        faltando.append(f"`t_tcp_ms`/`t_tls_ms` vazios no DoH com conexão nova em {sem_hs} "
+                        f"de {len(handshake)} consultas")
     return Verificacao(
-        "C12", "Registro completo do esquema por consulta", "9.4 e 9.6",
+        "C12", "Registro completo do esquema por consulta", "Plan. 9.4 e 9.6",
         "versão do TLS e do HTTP negociadas e tempos de handshake registrados",
         "tudo registrado" if not faltando else "; ".join(faltando),
         CONFORME if not faltando else DIVERGENTE,
-        "A pilha do cliente é um fator de confusão conhecido (9.8). Sem a versão do HTTP "
-        "não dá para afirmar que o DoH rodou em HTTP/2, e sem os handshakes o custo do "
-        "DoH não pode ser decomposto como o do DoT (`descritiva.md`, 4).")
+        "A pilha do cliente é um fator de confusão conhecido (Plan. 9.8). Sem a versão do "
+        "HTTP não dá para afirmar que o DoH rodou em HTTP/2, e sem os handshakes o custo do "
+        "DoH não pode ser decomposto como o do DoT (`descritiva.md`, 4). **Corrigido na "
+        "instrumentação** (Prot. V5): o DoH passou a gravar versão HTTP, versão TLS e os "
+        "dois handshakes. Vale a partir da coleta definitiva.")
 
 
 def v_falhas(linhas: list[dict]) -> Verificacao:
     falhas = [l for l in linhas if not l["sucesso"]]
     return Verificacao(
-        "C13", "Regras de exclusão e censura", "7.4 e 10.4",
+        "C13", "Regras de exclusão e censura", "Plan. 10.4",
         "falha da rede local e falha do domínio saem da conta; timeout censurado em 2.000 ms",
         f"{len(falhas)} falhas em {len(linhas)} consultas",
         NAO_EXERCITADO if not falhas else CONFORME,
@@ -365,7 +374,7 @@ def v_sensibilidade_pop(linhas: list[dict]) -> Verificacao:
                        != "".join(c for c in b if c.isalpha()))
     trocas_inst = sum(1 for a, b in zip(sequencia, sequencia[1:]) if a != b)
     return Verificacao(
-        "C14", "Sensibilidade 3, troca de ponto de presença", "10.6 e 10.2",
+        "C14", "Sensibilidade 3, troca de ponto de presença", "Plan. 10.6",
         "excluir as rodadas em que o ponto de presença do 1.1.1.1 mudou",
         f"{len(set(sequencia))} instâncias, {len(sitios)} sítio; "
         f"{trocas_sitio} trocas de sítio e {trocas_inst} de instância "
@@ -427,19 +436,33 @@ def relatorio(linhas: list[dict], lote: str) -> list[str]:
           "não afeta os números, afeta a conduta |",
           "| C12 (esquema incompleto) | rastreabilidade | o custo do DoH não pode ser "
           "decomposto |",
+          "| C10 (bloco disperso) | pareamento | as consultas de um bloco ficam até ~2 s "
+          "distantes; efeito pequeno numa rodada de 2 s |",
           "| C14 (alcance de S3) | interpretação | a sensibilidade testa menos do que o nome "
-          "dela sugere |", "",
-          "**O que sobreviveu intacto:** o pareamento por bloco (C8), a aleatorização da "
-          "ordem (C9), a proximidade temporal dentro do bloco (C10) e a privacidade (C7). "
-          "São os quatro pontos que fazem deste um experimento, e não uma observação — e "
+          "dela sugere |", ""]
+    conformes = [r for r in resultados if r.veredito == CONFORME]
+    s += [f"**O que sobreviveu intacto ({len(conformes)}):** " +
+          ", ".join(f"{r.item.lower()} ({r.id})" for r in conformes) + ". "
+          "São estes os pontos que fazem deste um experimento, e não uma observação — e "
           "eles valem para os 10 minutos coletados.", "",
           "## Para a coleta definitiva", "",
           "Em ordem de impacto:", ""]
     s += [f"{i}. **{r.id} — {r.item}.** {r.esperado}."
+          + (f" {CORRIGIDO_NO_COLETOR[r.id]}" if r.id in CORRIGIDO_NO_COLETOR else "")
           for i, r in enumerate(divergentes, 1)]
-    s += ["", "A C6 é a única que não depende de tempo nem da zona: é uma mudança no "
-          "coletor, de espaçar os blocos em um segundo, e pode ser feita agora.", ""]
+    s += ["", "C6, C10 e C12 dependiam só do instrumento e já foram corrigidas no coletor; "
+          "as demais dependem de calendário (C1–C3), da lista de domínios (C4) ou da zona "
+          "do grupo (C5, C11), e só a coleta definitiva as resolve.", ""]
     return s
+
+
+# Divergencias que dependiam so' do instrumento e ja' foram corrigidas no
+# coletor; continuam divergentes NESTE lote, que foi coletado antes.
+CORRIGIDO_NO_COLETOR = {
+    "C6": "*Já corrigido no coletor (Prot. R8).*",
+    "C10": "*Já corrigido no coletor (Prot. R8).*",
+    "C12": "*Já corrigido na instrumentação (Prot. V5).*",
+}
 
 
 def main() -> None:
@@ -447,9 +470,11 @@ def main() -> None:
     p.add_argument("--base", type=Path, default=BASE)
     p.add_argument("--lote", default=LOTE)
     p.add_argument("--saida", type=Path, default=SAIDA)
+    p.add_argument("--rede", default=None,
+                   help="analisa so' esta rede (obrigatorio com mais de uma; Planejamento 10.2)")
     opcoes = p.parse_args()
 
-    linhas = ana.carregar(opcoes.base, opcoes.lote)
+    linhas = ana.uma_rede(ana.carregar(opcoes.base, opcoes.lote), opcoes.rede)
     texto = "\n".join(relatorio(linhas, opcoes.lote)) + "\n"
 
     opcoes.saida.mkdir(parents=True, exist_ok=True)

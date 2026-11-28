@@ -157,6 +157,15 @@ class TestEsquemaEFalhas(unittest.TestCase):
                            tls_versao="TLSv1.3", t_tcp=9.0, t_tls=8.0)]
         self.assertEqual(cf.v_esquema(linhas).veredito, cf.CONFORME)
 
+    def test_dot_reaproveitado_sem_versao_tls_nao_e_falta(self):
+        """A versao TLS do DoT so' e' lida no handshake; o vazio na conexao
+        reaproveitada e' o desenho, e nao uma falha de registro."""
+        linhas = [consulta(0, "1.1.1.1", protocolo="DoT", conexao="nova", experimento="E-2",
+                           tls_versao="TLSv1.3", t_tcp=9.0, t_tls=8.0),
+                  consulta(1, "1.1.1.1", protocolo="DoT", conexao="reaproveitada",
+                           experimento="E-2")]
+        self.assertEqual(cf.v_esquema(linhas).veredito, cf.CONFORME)
+
     def test_sem_falha_nenhuma_as_regras_nao_sao_exercitadas(self):
         linhas = [consulta(0, "1.1.1.1")]
         self.assertEqual(cf.v_falhas(linhas).veredito, cf.NAO_EXERCITADO)
@@ -219,6 +228,18 @@ class TestRelatorio(unittest.TestCase):
         for v in cf.VERIFICACOES:
             self.assertIn(v(self.base()).veredito,
                           (cf.CONFORME, cf.DIVERGENTE, cf.NAO_EXERCITADO))
+
+    def test_intactos_sao_exatamente_os_conformes(self):
+        """O resumo nao pode listar como intacto um item de veredito divergente
+        (o texto antigo dizia que C10 sobreviveu, com veredito divergente)."""
+        texto = "\n".join(cf.relatorio(self.base(), "provisoria"))
+        linha = next(l for l in texto.splitlines() if l.startswith("**O que sobreviveu"))
+        for v in cf.VERIFICACOES:
+            r = v(self.base())
+            if r.veredito == cf.CONFORME:
+                self.assertIn(f"({r.id})", linha)
+            else:
+                self.assertNotIn(f"({r.id})", linha)
 
     def test_e_deterministico(self):
         linhas = self.base()

@@ -45,10 +45,18 @@ Os **três lotes** nunca se misturam numa análise:
 | --- | --- | --- |
 | `piloto` | Sprint 01: 4 rodadas, prova de que o instrumento mede ([README](../../Sprint01/dados/README.md)) | Não |
 | `provisoria` | Coleta curta da rede-c, fora do protocolo ([README](../dados/provisoria/README.md)) | **Sim**, pela decisão D13, com o alcance limitado descrito no README do lote |
-| `definitiva` | Coleta de 7 dias, seção 6.5 do protocolo | Não foi feita (D13) |
+| `definitiva` | Coleta de 7 dias, seção 6.5 do protocolo | Ainda não feita; instrumento e lista de domínios prontos (Protocolo, seção 12). Quando existir, **substitui** a `provisoria` como base da análise |
 
 O mesmo `rede_id` pode aparecer em dois lotes (a `rede-c` provisória e a
 definitiva). Por isso a chave de uma consulta inclui o `lote` (seção 4).
+
+**Sobre o nome `provisoria`.** Apesar do nome, é o lote que hoje sustenta os
+resultados da S02 (D13). Ele não foi renomeado porque o nome faz parte do
+caminho do bruto, e o caminho entra no manifesto com o SHA-256: renomear
+quebraria a verificação de que o bruto não mudou. E a base inteira tem
+**1.780** consultas, mas só **1.500** são da S02; as outras 280 são do piloto
+da S01. Toda contagem da S02 deve filtrar `lote == "provisoria"`, como fazem
+os scripts de análise.
 
 ## 2. Como usar
 

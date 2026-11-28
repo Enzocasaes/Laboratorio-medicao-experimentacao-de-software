@@ -535,6 +535,7 @@
   "q": 20.9333,
   "w_kendall": 0.6978
  },
+ "lote": "provisoria",
  "por_nome": {
   "8.8.8.8": {
    "amazon.com": {
@@ -811,6 +812,7 @@
    }
   }
  },
+ "rede": "rede-c",
  "replicas": 10000,
  "rodadas": 60,
  "sensibilidade": [
