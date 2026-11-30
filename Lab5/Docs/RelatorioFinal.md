@@ -23,7 +23,7 @@
 | Grupo (trio) | **[Pendente]** Participante A · Participante B · Enzo Casaes Figueiró (Participante C) |
 | Repositório | https://github.com/Enzocasaes/Laboratorio-medicao-experimentacao-de-software (pasta `Lab5/`) |
 | GitHub Projects | **[Pendente]** link do board |
-| Data de entrega | **[Pendente]** |
+| Data de entrega | 03/12/2026 |
 
 ---
 
@@ -149,7 +149,7 @@ software no sentido de Zuse [R50].
 | --- | --- | --- | --- |
 | **S01** | escolha do software e evidências; pergunta, hipóteses e GQM; pilotos; desenho e plano de análise; instrumentação | A (planejamento), B (desenho), C (instrumentação e análise) | #121 e demais da S01 **[Pendente: números]** |
 | **S02** | protocolo experimental (#129); consistência metodológica (#130); ameaças à validade (#131); coleta (#132); base consolidada (#133); validação (#134); descritiva (#135); testes de hipótese (#136); gráficos e consolidação (#137) | pela D14, os três papéis foram executados pelo Participante C | #129–#137 |
-| **S03** | revisão das sete categorias; ameaças e limitações; metodologia consolidada; evidências; reprodução; rascunho do relatório; impacto; conclusões; apresentação | A: Issues 01–03; B: 04–06; C: 07–09 | **[Pendente: números]** |
+| **S03** | revisão das sete categorias; ameaças e limitações; metodologia consolidada; evidências; reprodução; rascunho do relatório; impacto; conclusões | A: Issues 01–03; B: 04–06; C: 07–08 | **[Pendente: números]** |
 
 **Configuração do processo.** **[Pendente]** colunas do board (mínimo
 Backlog → To Do → Doing → Review → Done), limite de WIP da coluna Doing e
@@ -451,9 +451,8 @@ testes estão no repositório. A CI regenera cada resultado a cada push
 - **[R46]** THE CHROMIUM PROJECTS. *DNS over HTTPS (aka DoH)*. Disponível em: https://www.chromium.org/developers/dns-over-https. Acesso em: 28/11/2026.
 - **[R48]** NIELSEN, Jakob. *Usability Engineering*. San Francisco: Morgan Kaufmann, 1993.
 - **[R50]** ZUSE, Horst. *A framework of software measurement*. Berlin: Walter de Gruyter, 2013.
-- **[R51]** Vídeo indicado no template da disciplina. Disponível em: https://www.youtube.com/shorts/YwnaeO95AN8. **[Pendente]** título e autor.
 
 As referências do levantamento completo (R1–R43) estão em
 [`PlanejamentoEPesquisa.md`](PlanejamentoEPesquisa.md), seção 12, e as do
 impacto (R44–R49), em [`Impacto.md`](Impacto.md). Datas de acesso: 18/11/2026
-(R1–R43) e 28/11/2026 (R44–R51).
+(R1–R43) e 28/11/2026 (R44–R50).
