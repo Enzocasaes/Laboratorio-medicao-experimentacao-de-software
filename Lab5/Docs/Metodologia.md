@@ -52,7 +52,12 @@ desenho, e não o que os dados cobrem (seção 7).
 > latência os protocolos cifrados (DoT e DoH) acrescentam em relação ao DNS
 > tradicional (Do53), com conexão nova e com conexão reaproveitada?
 
-A pergunta foi mantida sem mudança da S01 à S02. Ela é mensurável no cliente:
+A pergunta foi mantida sem mudança da S01 à S02. Como a coleta analisada
+cobre uma única rede doméstica, o relatório final
+([`RelatorioFinal.md`](RelatorioFinal.md), seção 1) apresenta a RQ com o
+escopo efetivamente observado ("Na rede de acesso doméstica avaliada pelo grupo
+(rede-c), [...]"); as respostas não se estendem às redes de acesso brasileiras
+em geral. Ela é mensurável no cliente:
 cada consulta produz um tempo em milissegundos e um resultado (sucesso ou tipo
 de falha), sem depender de dados internos dos operadores.
 
@@ -291,4 +296,5 @@ As ameaças à validade e as limitações que decorrem desse alcance estão em
 ---
 
 **Referências.** Numeração de [`PlanejamentoEPesquisa.md`](PlanejamentoEPesquisa.md),
-seção 12, e de [`RelatorioFinal.md`](RelatorioFinal.md), seção 7.
+seção 12. O relatório final usa numeração própria ([1] a [35]), na seção 6
+de [`RelatorioFinal.md`](RelatorioFinal.md).
