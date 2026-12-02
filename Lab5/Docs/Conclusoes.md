@@ -34,11 +34,11 @@ O que a descritiva já mostra:
 
 - Os dois públicos estão na mesma faixa (14 a 17 ms), e as distribuições se
   cruzam na cauda: o p95 do 8.8.8.8 é **menor** que o do 1.1.1.1.
-- Cerca de 10% das consultas aos públicos são recursões de 100 a 300 ms (as
-  respostas que não estavam em cache). Por isso o teste é por postos e a
+- As consultas acima de 100 ms (7% no 1.1.1.1 e 9% no 8.8.8.8) ficam em geral
+  entre 100 e 300 ms, o que é compatível com recursões (respostas fora do cache). Por isso o teste é por postos e a
   unidade é o nome: `gnu.org` sozinho tem mediana de 153 ms no 1.1.1.1.
-- O padrão responde metade das consultas em até 3,4 ms: é tempo de rede local,
-  com a resposta no cache do roteador.
+- O padrão responde metade das consultas em até 3,4 ms: tempo compatível com
+  respostas servidas pelo cache do roteador, na rede local.
 - Com conexão nova, o DNS cifrado custa de 4 a 9 vezes o Do53. Com conexão
   reaproveitada, custa praticamente o mesmo.
 
@@ -77,12 +77,15 @@ Fonte: [`testes_hipotese.md`](../Sprint02/resultados/testes_hipotese.md).
    local**, e não o resolvedor de um provedor.
 2. **1.1.1.1 × 8.8.8.8 em Do53.** A diferença é **consistente** (o 1.1.1.1
    ganha em 71% dos blocos e em 12 de 15 nomes), mas **pequena** (2 ms) e do
-   mesmo tamanho da diferença de RTT até os dois (30 × 32 ms) e da variação
-   entre instâncias anycast do 1.1.1.1 (2,2 ms). Esta coleta não separa o que é
+   mesmo tamanho da diferença de RTT até os dois (30 × 32 ms) e da amplitude das medianas entre instâncias anycast do 1.1.1.1 (2,2 ms: maior
+   menos menor mediana entre as 8 instâncias com ≥ 20 consultas no E-1;
+   `descritiva`, 5.2). Esta coleta não separa o que é
    tempo de servidor do que é rota ou cache. Na cauda, o 8.8.8.8 se sai melhor.
 3. **1.1.1.1 × 8.8.8.8 no DNS cifrado.** Aqui a diferença deixa de ser pequena:
-   com conexão nova, o 8.8.8.8 custa o dobro, e a causa está no handshake TLS
-   (69 × 17 ms), não na distância (handshake TCP de 31 × 29 ms).
+   com conexão nova, o 8.8.8.8 custa o dobro. No DoT, os dados associam essa
+   diferença ao handshake TLS (69 × 17 ms), com handshake TCP semelhante (31 ×
+   29 ms); a associação não isola a causa, e no DoH os handshakes não foram
+   registrados.
 
 ## 4. Hipóteses
 
@@ -95,11 +98,15 @@ Fonte: [`testes_hipotese.md`](../Sprint02/resultados/testes_hipotese.md).
 
 ## 5. Resposta à pergunta de pesquisa
 
-> **RQ.** Nas redes de acesso brasileiras usadas pelo grupo, o resolvedor
+> **RQ.** Na rede de acesso doméstica avaliada pelo grupo (rede-c), o resolvedor
 > público 1.1.1.1 resolve nomes mais rápido e com menor variabilidade do que o
 > Google Public DNS (8.8.8.8) e o resolvedor padrão da rede? Quanto de latência
 > os protocolos cifrados (DoT e DoH) acrescentam em relação ao DNS tradicional
 > (Do53), com conexão nova e com conexão reaproveitada?
+
+Na versão pré-registrada, a RQ falava das "redes de acesso brasileiras usadas
+pelo grupo", no plural. Como a coleta cobriu uma única rede, a RQ é apresentada
+aqui com o escopo efetivamente observado, como no relatório final.
 
 **Resposta, na rede estudada (`rede-c`, 10 minutos de 24/11/2026):**
 
@@ -107,8 +114,9 @@ Fonte: [`testes_hipotese.md`](../Sprint02/resultados/testes_hipotese.md).
    o 1.1.1.1 respondeu 2,0 ms mais rápido na mediana, com diferença
    estatisticamente significativa pelo critério pré-registrado. A
    variabilidade relativa é praticamente a mesma (IQR/mediana de 0,31 × 0,34),
-   e na cauda o 8.8.8.8 foi melhor. A vantagem não resiste às análises de
-   sensibilidade e não pode ser atribuída ao resolvedor.
+   e na cauda o 8.8.8.8 foi melhor. A vantagem não resiste a todas as análises de
+   sensibilidade (deixa de ser distinguível de zero na S1 e na S2) e não pode
+   ser atribuída ao resolvedor.
 2. **Contra o resolvedor padrão: não.** O roteador da rede, que guarda cache e
    encaminha aos públicos, foi 10,4 ms mais rápido que o 1.1.1.1. O 1.1.1.1 só
    tem menor variabilidade relativa que ele (0,31 × 1,20), porque o roteador
@@ -119,17 +127,16 @@ Fonte: [`testes_hipotese.md`](../Sprint02/resultados/testes_hipotese.md).
    nada. Esses números são exploratórios.
 
 A resposta **não** se estende a "redes de acesso brasileiras": o estudo cobriu
-uma rede, durante 10 minutos. A pergunta, como formulada para várias redes e 7
-dias, segue em aberto.
+uma rede, durante 10 minutos. A pergunta, para outras redes, segue em aberto.
 
 ## 6. Principais achados
 
-1. **O que encarece o DNS cifrado é abrir a conexão, não cifrar.** É o achado
+1. **O custo do DNS cifrado aparece ao abrir a conexão, e não ao reaproveitá-la.** É o achado
    mais robusto: um efeito de dezenas a centenas de milissegundos contra ±2 ms,
    em 240 pares de cada lado.
-2. **No DNS cifrado, a escolha do resolvedor pesa 25 vezes mais que em Do53.**
-   A diferença entre os públicos vai de 2 ms para ≈ 57 ms com conexão nova, por
-   causa do handshake TLS.
+2. **No DNS cifrado, a escolha do resolvedor pesa mais de 25 vezes o que pesa em Do53.**
+   A diferença entre os públicos vai de 2 ms para ≈ 57 ms com conexão nova;
+   no DoT, os dados a associam ao handshake TLS, sem isolar a causa.
 3. **Em Do53, 1.1.1.1 e 8.8.8.8 são equivalentes na prática.** A diferença
    medida é de 2 ms, frágil e inferior a qualquer limite de percepção.
 4. **Um cache local vale mais que trocar de resolvedor.** O roteador respondeu
@@ -148,8 +155,8 @@ dias, segue em aberto.
   navegador reaproveita a conexão, e o custo depois da primeira consulta é de
   ±2 ms.
 - **Quem administra uma rede pequena:** manter o roteador ou um encaminhador
-  local como DNS dos aparelhos aproveita o cache local (≈ 10 ms por resolução
-  em cache, nesta rede) e não impede usar um público como upstream. Configurar
+  local como DNS dos aparelhos aproveita o cache local (nesta rede, o roteador respondeu ≈ 10 ms mais rápido
+  que o 1.1.1.1, em mediana) e não impede usar um público como upstream. Configurar
   um secundário de outro operador protege contra indisponibilidades como a de
   14/07/2025.
 - **Quem desenvolve aplicações com DoH ou DoT:** reaproveitar a conexão evita
@@ -165,8 +172,11 @@ dias, segue em aberto.
 | Custo do DNS cifrado | unidade com 1 valor (VC2); um nome (VK5); um cliente (VK8) | "indício", não "confirmado" |
 | Falhas | 10 minutos (VK3) | "não distingue os resolvedores" |
 | Tudo | uma rede, Wi-Fi, uma tarde (VE1, VE6) | "na rede estudada", nunca "no Brasil" |
+| Tudo | picos de carga acima do limite combinado (VI7) | ameaça não quantificada; nenhuma conclusão depende de supor que a carga não teve efeito |
+| Handshake TLS | uma rede, um nome, um cliente; DoH sem handshakes (VI5) | "os dados associam", não "a causa está" |
 
-Para responder à pergunta como formulada, falta a coleta de 7 dias em várias
-redes, com a lista de 180 domínios sorteados e uma zona DNS do grupo para a Q2.
+Para estender a resposta a outras redes, falta coletar em várias redes, em
+diferentes dias e horários, com uma amostra maior de domínios sorteada e uma
+zona DNS do grupo para a Q2.
 O instrumento e a lista já estão prontos
 ([`Reproducao.md`](Reproducao.md), seção 5).

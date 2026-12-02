@@ -56,11 +56,11 @@ usam cada serviço, não uma contagem.
 | # | Premissa | Por que é razoável | Se estiver errada |
 | --- | --- | --- | --- |
 | **P1** | As diferenças medidas na `rede-c` valem, em ordem de grandeza, para uma rede doméstica típica atendida pelos mesmos PoPs de São Paulo | é o único dado do estudo | em outra rede, o sinal de E1 pode inverter (VE6); E3 e E5 dependem menos da rede, porque são dominados pelo handshake |
-| **P2** | Um usuário gera da ordem de **10³ resoluções por dia que chegam ao resolvedor**, depois dos caches do navegador e do sistema | dezenas de nomes por página [R47]; numa rede universitária, a razão consultas/cliente/dia, derivada dos números de Krishnan e Monrose, fica em ≈ 1.600 [R49] | o total diário escala linearmente: 10× mais resoluções, 10× mais tempo agregado; o impacto por página não muda |
+| **P2** | Um usuário gera da ordem de **10³ resoluções por dia que chegam ao resolvedor**, depois dos caches do navegador e do sistema | dezenas de nomes por página [R47]; numa rede universitária, a razão consultas/cliente/dia, derivada dos números de Krishnan e Monrose, fica em ≈ 1.600 [R49] | o impacto por página não muda; por ser só uma ordem de grandeza, **não é usada nas estimativas** (seção 6, item 4) |
 | **P3** | Só **1 a 2 resoluções** por carregamento de página ficam no caminho crítico. As demais correm em paralelo com o download | o navegador resolve o nome principal antes de tudo e os de terceiros em paralelo | se houver cadeias de redirecionamento, o número cresce, mas continua pequeno |
 | **P4** | Abaixo de **100 ms**, uma espera é percebida como instantânea | limite clássico de tempo de resposta de Nielsen [R48] | o limite é aproximado; o argumento é de ordem de grandeza |
 | **P5** | Com DNS cifrado, o navegador **mantém a conexão aberta** e paga o handshake raramente | comportamento descrito pelo Chromium [R46]; 0 reconexões em 240 medidas com conexão reaproveitada (M12) | um cliente que abra uma conexão por consulta paga E3 em toda consulta |
-| **P6** | O número de usuários de cada serviço é o da seção 2 | APNIC + TIC Domicílios | erro proporcional no agregado; nenhum efeito por usuário |
+| **P6** | O número de usuários de cada serviço é o da seção 2 | APNIC + TIC Domicílios | os números servem só para dimensionar (seção 4.4); nenhum efeito por usuário |
 
 ## 4. Estimativas de impacto
 
@@ -70,25 +70,27 @@ usam cada serviço, não uma contagem.
 | --- | --- | --- | --- |
 | Por resolução | Δ medido | **2 ms** (faixa do IC: 1,2 a 3,1 ms; **0 ms** se a vantagem for de rota, S2) | — |
 | Por página | 1 a 2 resoluções no caminho crítico (P3) × 2 ms | **2 a 4 ms** | 2% a 4% do limite de percepção (P4): **imperceptível** |
-| Por usuário e por dia | 10³ resoluções (P2) × 2 ms | **≈ 2 s por dia**, quase todos em paralelo com outras esperas | não vira tempo de espera percebido |
-| Agregado, Brasil | ≈ 38 milhões de usuários do Google (seção 2) × 2 s | ≈ 7,6 × 10⁷ s ≈ **21 mil horas por dia** | número grande, mas é a **soma de fragmentos de milissegundos** que ninguém percebe; não é tempo devolvido a alguém |
 
 **Conclusão para o usuário:** nesta rede, a escolha entre 1.1.1.1 e 8.8.8.8
 em Do53 **não tem impacto perceptível**. A recomendação "troque para o 1.1.1.1
-para navegar mais rápido" não é sustentada pelos dados. O agregado de 21 mil
-horas por dia ilustra por que somar ganhos imperceptíveis engana: dividido por
-pessoa e por página, ele volta a ser 2 a 4 ms.
+para navegar mais rápido" não é sustentada pelos dados. O grupo não apresenta um agregado
+nacional em horas por dia: ele exigiria multiplicar o Δ pelos ≈ 38 milhões de
+usuários do Google (P6, uma estimativa amostral) e pelas ≈ 10³ resoluções
+diárias por usuário (P2, uma ordem de grandeza antiga), e o resultado
+refletiria essas premissas, e não os dados. Além disso, o Δ deixa de ser
+distinguível de zero na S1 e na S2 e não pode ser atribuído ao resolvedor.
 
 ### 4.2 Manter um cache local no roteador (E2)
 
-O roteador da `rede-c` respondeu 10,4 ms mais rápido que o 1.1.1.1 porque
-responde do próprio cache, a um salto de distância. A estimativa só vale para
+O roteador da `rede-c` respondeu 10,4 ms mais rápido que o 1.1.1.1 (mediana
+de todas as consultas do E-1), o que é compatível com respostas servidas do
+próprio cache, a um salto de distância. A estimativa só vale para
 redes como esta, classe (b), em que o roteador guarda cache e encaminha a um
 público.
 
 | Escala | Conta | Estimativa |
 | --- | --- | --- |
-| Por resolução respondida do cache | Δ medido | ≈ 10 ms |
+| Por resolução (mediana, todas as consultas do E-1) | Δ medido | ≈ 10 ms |
 | Por página | 1 a 2 resoluções críticas × 10 ms | 10 a 20 ms: ainda abaixo do limite de percepção, mas 5× o efeito de E1 |
 
 **Para quem administra uma rede doméstica ou de uma pequena empresa:**
@@ -110,19 +112,21 @@ pequeno, mas maior que o da troca de resolvedor.
 
 **Por que a escolha do resolvedor importa mais no DNS cifrado.** Em Do53, a
 diferença entre os dois públicos é de 2 ms. Com conexão nova, ela passa a
-57 ms no DoT e 59 ms no DoH, mais de **25 vezes maior**. Quase toda está no
-handshake TLS (17 ms × 69 ms, 52 ms de diferença); o handshake TCP é
-praticamente igual nos dois (29 × 31 ms). Isso afeta clientes que
+57 ms no DoT e 59 ms no DoH, mais de **25 vezes maior**. No DoT, os dados associam a maior parte
+dela ao handshake TLS (17 ms × 69 ms, 52 ms de diferença), com o handshake TCP
+praticamente igual nos dois (29 × 31 ms). A associação não isola a causa
+([`RelatorioFinal.md`](RelatorioFinal.md), 4.2), e no DoH os handshakes não
+foram registrados. Isso afeta clientes que
 reabrem a conexão com frequência: aparelhos que trocam de rede, que acordam da
-suspensão ou que fecham a conexão ociosa. Para eles, nesta rede, o 1.1.1.1
-economiza ≈ 50 ms a cada reconexão.
+suspensão ou que fecham a conexão ociosa. Para eles, se a diferença
+medida nesta rede se repetir, o 1.1.1.1 economizaria ≈ 50 ms a cada reconexão.
 
 **Para empresas que desenvolvem aplicações com DoH ou DoT:** a decisão que mais
 pesa não é o resolvedor, e sim **reaproveitar a conexão**. Um cliente que abre
 uma conexão por consulta paga de 50 a 110 ms em toda resolução. Um que mantém a
 conexão paga isso uma vez. Depois disso, vale **medir o handshake** dos
-candidatos na rede real dos usuários antes de escolher: foi ali, e não na
-distância, que os dois públicos diferiram.
+candidatos na rede real dos usuários antes de escolher: no DoT, foi na etapa de TLS, e não no
+handshake TCP, que os dois públicos mais diferiram.
 
 ### 4.4 Confiabilidade (E6)
 
@@ -145,7 +149,7 @@ apoiada em fonte documental, não num resultado deste experimento.
 | Usuário doméstico em Do53 | trocar 8.8.8.8 por 1.1.1.1: **2 a 4 ms por página**, imperceptível | baixa (uma rede, efeito frágil) |
 | Usuário com DNS cifrado no navegador | custo **≈ 0** depois da primeira consulta | média (exploratório, mas efeito grande e consistente) |
 | Cliente que reconecta com frequência | **≈ 50 ms por reconexão** a favor do 1.1.1.1, nesta rede | baixa a média |
-| Administrador de rede pequena | cache local no roteador: ≈ 10 ms por resolução em cache | média, só para redes classe (b) |
+| Administrador de rede pequena | roteador com cache local: ≈ 10 ms mais rápido que o 1.1.1.1, em mediana | média, só para redes classe (b) |
 | Empresa que desenvolve aplicação | reaproveitar a conexão evita 50 a 110 ms por consulta | média |
 | Qualquer um | resolvedor secundário de outro operador contra indisponibilidade | documental, fora do experimento |
 
@@ -162,11 +166,15 @@ apoiada em fonte documental, não num resultado deste experimento.
    públicos pode depender do horário e da instância.
 4. **P2 é uma ordem de grandeza.** Não há medição pública recente de
    resoluções por usuário por dia. O número de Krishnan e Monrose [R49] é
-   antigo e vem de uma rede universitária. Por isso nenhuma conclusão depende
-   do agregado diário; as conclusões usam a escala por página.
+   antigo e vem de uma rede universitária. Por isso este documento não apresenta
+   agregado diário; as conclusões usam a escala por página.
 5. **Os percentuais do APNIC não são contagens** (seção 2). As estimativas de
    12 e 38 milhões de usuários servem só para dimensionar.
-6. **Nada sobre privacidade, filtragem ou concentração.** Uma decisão real
+6. **Carga acima do previsto.** A coleta teve picos de 10 consultas por
+   segundo a cada público, contra 1 combinada. O efeito sobre cache, latência
+   e escolha de instância não pôde ser quantificado
+   ([`AmeacasAValidade.md`](AmeacasAValidade.md), VI7).
+7. **Nada sobre privacidade, filtragem ou concentração.** Uma decisão real
    entre resolvedores pesa essas dimensões, que o experimento não mediu (VK1).
 
 **O que este documento não afirma:** que o 1.1.1.1 seja mais rápido no
@@ -178,7 +186,8 @@ navegador.
 
 **Referências** novas neste documento ([R44]–[R49]); as demais seguem a
 numeração de [`PlanejamentoEPesquisa.md`](PlanejamentoEPesquisa.md), seção 12.
-A lista usada no relatório está em [`RelatorioFinal.md`](RelatorioFinal.md), seção 7.
+O relatório final usa numeração própria ([1] a [35]), na seção 6 de
+[`RelatorioFinal.md`](RelatorioFinal.md).
 
 - **[R44]** NÚCLEO DE INFORMAÇÃO E COORDENAÇÃO DO PONTO BR (NIC.br); CETIC.BR.
   *Pesquisa sobre o uso das tecnologias de informação e comunicação nos
